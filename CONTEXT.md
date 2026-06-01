@@ -1,0 +1,39 @@
+# Political Accountability Dashboard — Domain Glossary
+
+## Core Concepts
+
+**Representative**
+A member of the US House of Representatives (not Senate, not state legislature). The subject of every Dashboard in MVP scope. The canonical internal record is seeded from Congress.gov `/members` and carries three external identifiers: Bioguide ID (Congress.gov), FEC Candidate ID (OpenFEC), and full name (used for Quiver Quantitative matching).
+
+**Voter**
+The end user of the app. Enters a zip code or address to look up their Representative. No account, no persistence — stateless lookup only.
+
+**Dashboard**
+The per-Representative view. Shows three data layers: Funding Sources, Voting Record, and Stock Trades, plus the Follow the Money Score and LLM Summary. Computed and cached server-side; displayed to any Voter who looks up that Representative.
+
+**Trade Flag**
+A stock trade disclosure where the traded ticker's GICS sector maps to a Watchlist Industry that also appears in the Representative's top donor industries. Ticker-to-GICS sector is fetched once via Polygon.io at sync time and cached in Postgres in a `ticker_sectors` table. A static table maps GICS sectors to the 7 Watchlist Industries.
+
+**Donor Industry**
+An industry category assigned to a campaign contribution using the OpenSecrets bulk taxonomy (CC-licensed, attribution required: "Data provided by OpenSecrets.org"). The 7 Watchlist Industries are a subset of the full OpenSecrets taxonomy. Raw FEC contribution records are joined to OpenSecrets industry codes in Postgres to produce readable industry labels.
+
+**Follow the Money Score**
+A 0–100 alignment score per Representative, broken down by Watchlist Industry. Calculated by mapping votes to donor industries via a static Congress.gov policy area → Watchlist Industry table. Recency-weighted using election cycle steps: current cycle = 1.0, previous cycle = 0.5, older = excluded. Always accompanied by a methodology tooltip explaining the methodology in plain English. Never uses the word "corrupt."
+
+**Watchlist Industries**
+The 7 donor industry categories flagged for alignment scoring: defense, pharma, oil & gas, finance/banking, tech, foreign-interest PACs (e.g. AIPAC), real estate.
+
+**Prominent Representative**
+One of the top 100 House members ranked by: (1) full committee chairs, (2) ranking minority members, (3) subcommittee chairs, (4) years of service descending — all derived from Congress.gov `/members` and `/committees` endpoints. This ranking determines which Representatives get LLM Summaries pre-generated at launch vs. on-demand.
+
+**LLM Summary**
+A pre-generated, plain-English per-Representative summary following a strict 4-section template (bills sponsored, donor industries, stock trades, neutral pattern statement). Generated via the Vercel AI SDK `streamObject` call against `claude-sonnet-4-6`, returning a typed Zod-validated object with one field per section. Cached in Postgres. Staleness detected by comparing `generated_at` against `last_synced_at` per data type per Representative. For Prominent Representatives, pre-generated at launch. For remaining Representatives, generated on first Dashboard request — data layers render immediately while the summary streams in via Suspense.
+
+**Bill Summary**
+A one-sentence plain-English description of a bill, generated via `generateText` (Vercel AI SDK) at vote sync time and stored in the `bills` table. Not streamed — pre-generated and cached. Used in the Voting Record layer (Layer 2) to make each vote readable without legislative jargon.
+
+**Data Sync Jobs**
+Tiered background jobs that keep cached data fresh. Implemented as Nitro scheduled tasks. Three tiers: votes synced daily unconditionally (Congress.gov — empty results handled gracefully, no session gate), stock trades synced 3×/week (Quiver Quantitative), campaign finance synced quarterly aligned to FEC filing cycles (OpenFEC).
+
+**Zip Code Lookup**
+The entry point flow. Accepts a full street address (preferred) or zip code. Resolves to a congressional district via the Google Civic Information API. If a bare zip code spans multiple districts, the UI prompts the Voter for a full street address. Always resolves to exactly one Representative.

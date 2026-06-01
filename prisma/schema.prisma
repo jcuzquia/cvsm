@@ -1,0 +1,120 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Representative {
+  id                  Int       @id @default(autoincrement())
+  bioguideId          String    @unique
+  fecCandidateId      String?
+  name                String
+  state               String
+  district            Int
+  party               String
+  startYear           Int
+  prominenceRank      Int?
+  imageUrl            String?
+  websiteUrl          String?
+  lastSyncedVotesAt   DateTime?
+  lastSyncedTradesAt  DateTime?
+  lastSyncedFinanceAt DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  votes                RepresentativeVote[]
+  fundingSources       FundingSource[]
+  stockTrades          StockTrade[]
+  llmSummary           LlmSummary?
+  followTheMoneyScores FollowTheMoneyScore[]
+}
+
+model Bill {
+  id                String    @id
+  title             String
+  policyArea        String?
+  watchlistIndustry String?
+  summaryLlm        String?
+  introducedAt      DateTime?
+  createdAt         DateTime  @default(now())
+
+  votes RepresentativeVote[]
+}
+
+model RepresentativeVote {
+  id               Int      @id @default(autoincrement())
+  representativeId Int
+  billId           String
+  voteCast         String
+  partyVote        String?
+  votedAt          DateTime
+  createdAt        DateTime @default(now())
+
+  representative Representative @relation(fields: [representativeId], references: [id])
+  bill           Bill            @relation(fields: [billId], references: [id])
+
+  @@unique([representativeId, billId])
+}
+
+model FundingSource {
+  id               Int      @id @default(autoincrement())
+  representativeId Int
+  industryName     String
+  openSecretsCode  String?
+  amount           BigInt
+  electionCycle    Int
+  isWatchlist      Boolean  @default(false)
+  createdAt        DateTime @default(now())
+
+  representative Representative @relation(fields: [representativeId], references: [id])
+
+  @@unique([representativeId, industryName, electionCycle])
+}
+
+model StockTrade {
+  id                Int      @id @default(autoincrement())
+  representativeId  Int
+  ticker            String
+  gicsSector        String?
+  watchlistIndustry String?
+  tradeDate         DateTime
+  amountRange       String
+  direction         String
+  isFlagged         Boolean  @default(false)
+  disclosureUrl     String?
+  createdAt         DateTime @default(now())
+
+  representative Representative @relation(fields: [representativeId], references: [id])
+}
+
+model TickerSector {
+  ticker            String   @id
+  gicsSector        String
+  watchlistIndustry String?
+  fetchedAt         DateTime @default(now())
+}
+
+model LlmSummary {
+  id               Int      @id @default(autoincrement())
+  representativeId Int      @unique
+  content          Json
+  generatedAt      DateTime @default(now())
+
+  representative Representative @relation(fields: [representativeId], references: [id])
+}
+
+model FollowTheMoneyScore {
+  id               Int      @id @default(autoincrement())
+  representativeId Int
+  industry         String
+  score            Float
+  cycle            Int
+  computedAt       DateTime @default(now())
+
+  representative Representative @relation(fields: [representativeId], references: [id])
+
+  @@unique([representativeId, industry, cycle])
+}
