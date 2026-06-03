@@ -32,7 +32,7 @@ export const POLICY_AREA_TO_WATCHLIST: Record<
   Housing: ['finance-banking', 'real-estate'],
 
   // Technology
-  Science, Technology, Communications: ['tech'],
+  'Science, Technology, Communications': ['tech'],
   'Computers and Information Technology': ['tech'],
 
   // Real Estate

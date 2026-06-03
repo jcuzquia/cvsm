@@ -11,6 +11,9 @@ The end user of the app. Enters a zip code or address to look up their Represent
 **Dashboard**
 The per-Representative view. Shows three data layers: Funding Sources, Voting Record, and Stock Trades, plus the Follow the Money Score and LLM Summary. Computed and cached server-side; displayed to any Voter who looks up that Representative.
 
+**Influence Layer**
+The two data layers that show external influence on a Representative's voting behavior: Funding Sources (OpenFEC — PAC and donor industry money) and Voting Record (Congress.gov — how they actually voted). Together these form the core of the accountability story. Stock Trades are a third influence signal but are deferred to a later phase.
+
 **Trade Flag**
 A stock trade disclosure where the traded ticker's GICS sector maps to a Watchlist Industry that also appears in the Representative's top donor industries. Ticker-to-GICS sector is fetched once via Polygon.io at sync time and cached in Postgres in a `ticker_sectors` table. A static table maps GICS sectors to the 7 Watchlist Industries.
 
@@ -33,7 +36,10 @@ A pre-generated, plain-English per-Representative summary following a strict 4-s
 A one-sentence plain-English description of a bill, generated via `generateText` (Vercel AI SDK) at vote sync time and stored in the `bills` table. Not streamed — pre-generated and cached. Used in the Voting Record layer (Layer 2) to make each vote readable without legislative jargon.
 
 **Data Sync Jobs**
-Tiered background jobs that keep cached data fresh. Implemented as Nitro scheduled tasks. Three tiers: votes synced daily unconditionally (Congress.gov — empty results handled gracefully, no session gate), stock trades synced 3×/week (Quiver Quantitative), campaign finance synced quarterly aligned to FEC filing cycles (OpenFEC).
+Tiered background jobs that keep cached data fresh. Triggered on-demand inside server functions (staleness check on `last_synced_*_at`). Vote sync uses the House Clerk public XML feed (`clerk.house.gov/evs/{year}/roll{n}.xml`) — Congress.gov API v3 has no member votes endpoint. Funding sync uses OpenFEC `by_employer` aggregation (the `by_industry` endpoint is broken on FEC's side) with keyword-matching to watchlist industries. Bill enrichment (title, policy area) uses Congress.gov `/bill/{congress}/{type}/{number}`.
+
+**Staleness Threshold**
+Votes: re-sync if `lastSyncedVotesAt` is older than 24 hours. Funding: re-sync if `lastSyncedFinanceAt` is older than 7 days (FEC data changes slowly).
 
 **Zip Code Lookup**
 The entry point flow. Accepts a full street address (preferred) or zip code. Resolves to a congressional district via the Google Civic Information API. If a bare zip code spans multiple districts, the UI prompts the Voter for a full street address. Always resolves to exactly one Representative.

@@ -18,14 +18,54 @@ export interface CongressMember {
   identifiers?: { fecIds?: string[] }
 }
 
-export interface CongressVote {
-  congress: number
-  session: number
-  rollNumber: string
-  date: string
-  question: string
-  result: string
-  bill?: { number: string; type: string; congress: number }
+// Maps raw API response (which uses directOrderName, partyHistory[], etc.)
+// to the normalized CongressMember shape used throughout the app.
+function normalizeMember(raw: any): CongressMember {
+  const name =
+    raw.directOrderName ??
+    (raw.firstName && raw.lastName
+      ? `${raw.firstName} ${raw.lastName}`
+      : raw.invertedOrderName ?? raw.name ?? '')
+
+  const partyName =
+    raw.partyName ??
+    raw.partyHistory?.[0]?.partyName ??
+    'Unknown'
+
+  const fecIds =
+    raw.identifiers?.fecIds ??
+    (raw.identifiers?.bioguideId ? undefined : undefined)
+
+  return {
+    bioguideId: raw.bioguideId,
+    name,
+    partyName,
+    state: raw.state ?? '',
+    district: raw.district ?? null,
+    terms: raw.terms ?? [],
+    depiction: raw.depiction,
+    officialWebsiteUrl: raw.officialWebsiteUrl,
+    identifiers: fecIds ? { fecIds } : raw.identifiers,
+  }
+}
+
+export async function fetchHouseMemberByDistrict(
+  stateCode: string,
+  district: number,
+): Promise<CongressMember | null> {
+  const params = new URLSearchParams({
+    api_key: apiKey(),
+    chamber: 'House',
+    currentMember: 'true',
+    state: stateCode.toUpperCase(),
+    district: String(district),
+    format: 'json',
+  })
+  const res = await fetch(`${BASE}/member?${params}`)
+  if (!res.ok) return null
+  const data = await res.json()
+  const members = (data.members ?? []).map(normalizeMember)
+  return members[0] ?? null
 }
 
 export async function fetchHouseMembers(
@@ -43,7 +83,10 @@ export async function fetchHouseMembers(
   const res = await fetch(`${BASE}/member?${params}`)
   if (!res.ok) throw new Error(`Congress API error: ${res.status}`)
   const data = await res.json()
-  return { members: data.members ?? [], total: data.pagination?.count ?? 0 }
+  return {
+    members: (data.members ?? []).map(normalizeMember),
+    total: data.pagination?.count ?? 0,
+  }
 }
 
 export async function fetchMemberById(
@@ -53,26 +96,8 @@ export async function fetchMemberById(
   const res = await fetch(`${BASE}/member/${bioguideId}?${params}`)
   if (!res.ok) return null
   const data = await res.json()
-  return data.member ?? null
-}
-
-export async function fetchMemberVotes(
-  bioguideId: string,
-  offset = 0,
-  limit = 20,
-): Promise<CongressVote[]> {
-  const params = new URLSearchParams({
-    api_key: apiKey(),
-    offset: String(offset),
-    limit: String(limit),
-    format: 'json',
-  })
-  const res = await fetch(
-    `${BASE}/member/${bioguideId}/votes?${params}`,
-  )
-  if (!res.ok) return []
-  const data = await res.json()
-  return data.votes ?? []
+  if (!data.member) return null
+  return normalizeMember(data.member)
 }
 
 export async function fetchBillDetails(

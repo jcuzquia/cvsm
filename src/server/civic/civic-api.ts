@@ -1,65 +1,56 @@
-const BASE = 'https://www.googleapis.com/civicinfo/v2'
+// Google Civic Information API deprecated its representatives endpoint in 2024.
+// We use the US Census Bureau geocoding API instead — free, no key required.
+const CENSUS_BASE = 'https://geocoding.geo.census.gov/geocoder/geographies/onelineaddress'
 
-export interface CivicRepresentative {
-  name: string
-  party: string
-  urls?: string[]
-  channels?: Array<{ type: string; id: string }>
+const FIPS_TO_STATE: Record<string, string> = {
+  '01': 'AL', '02': 'AK', '04': 'AZ', '05': 'AR', '06': 'CA',
+  '08': 'CO', '09': 'CT', '10': 'DE', '12': 'FL', '13': 'GA',
+  '15': 'HI', '16': 'ID', '17': 'IL', '18': 'IN', '19': 'IA',
+  '20': 'KS', '21': 'KY', '22': 'LA', '23': 'ME', '24': 'MD',
+  '25': 'MA', '26': 'MI', '27': 'MN', '28': 'MS', '29': 'MO',
+  '30': 'MT', '31': 'NE', '32': 'NV', '33': 'NH', '34': 'NJ',
+  '35': 'NM', '36': 'NY', '37': 'NC', '38': 'ND', '39': 'OH',
+  '40': 'OK', '41': 'OR', '42': 'PA', '44': 'RI', '45': 'SC',
+  '46': 'SD', '47': 'TN', '48': 'TX', '49': 'UT', '50': 'VT',
+  '51': 'VA', '53': 'WA', '54': 'WV', '55': 'WI', '56': 'WY',
+  '11': 'DC', '72': 'PR',
 }
 
-export interface CivicOffice {
-  name: string
-  divisionId: string
-  levels?: string[]
-  roles?: string[]
-  officialIndices: number[]
+export interface DistrictResult {
+  stateCode: string
+  district: number
 }
 
-export interface CivicResponse {
-  offices: CivicOffice[]
-  officials: CivicRepresentative[]
-}
-
-export async function lookupRepresentativeByAddress(
+export async function lookupDistrictByAddress(
   address: string,
-): Promise<{ bioguideId: null; name: string; party: string; district: string } | null> {
-  const key = process.env.GOOGLE_CIVIC_API_KEY
-  if (!key) throw new Error('GOOGLE_CIVIC_API_KEY is not set')
-
+): Promise<DistrictResult | null> {
   const params = new URLSearchParams({
-    key,
     address,
-    levels: 'country',
-    roles: 'legislatorLowerBody',
-    includeOffices: 'true',
+    benchmark: 'Public_AR_Current',
+    vintage: 'Current_Current',
+    layers: '54', // 119th Congressional Districts
+    format: 'json',
   })
 
-  const res = await fetch(`${BASE}/representatives?${params}`)
-  if (!res.ok) {
-    if (res.status === 404) return null
-    throw new Error(`Civic API error: ${res.status}`)
-  }
+  const res = await fetch(`${CENSUS_BASE}?${params}`)
+  if (!res.ok) return null
 
-  const data: CivicResponse = await res.json()
+  const data = await res.json()
+  const matches = data?.result?.addressMatches ?? []
+  if (matches.length === 0) return null
 
-  const houseOffice = data.offices?.find(
-    (o) =>
-      o.levels?.includes('country') &&
-      o.roles?.includes('legislatorLowerBody'),
-  )
-  if (!houseOffice || houseOffice.officialIndices.length === 0) return null
+  const geo = matches[0]?.geographies ?? {}
+  const districts: any[] = geo['119th Congressional Districts'] ?? []
+  if (districts.length === 0) return null
 
-  const official = data.officials[houseOffice.officialIndices[0]]
-  if (!official) return null
+  const d = districts[0]
+  const fips = d.STATE
+  const stateCode = FIPS_TO_STATE[fips]
+  if (!stateCode) return null
 
-  // Extract district from divisionId e.g. "ocd-division/country:us/state:ca/cd:12"
-  const districtMatch = houseOffice.divisionId.match(/cd:(\d+)/)
-  const district = districtMatch ? districtMatch[1] : '0'
+  // CD119 = "98" means delegate district (DC, territories) — no voting House member
+  const districtNum = parseInt(d.CD119, 10)
+  if (districtNum >= 98) return null
 
-  return {
-    bioguideId: null, // resolved via Congress.gov in next step
-    name: official.name,
-    party: official.party ?? 'Unknown',
-    district: `${houseOffice.divisionId.match(/state:([a-z]+)/)?.[1]?.toUpperCase() ?? ''}-${district}`,
-  }
+  return { stateCode, district: districtNum }
 }

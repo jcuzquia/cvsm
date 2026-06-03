@@ -1,6 +1,6 @@
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
-import { lookupRepresentativeByAddress } from '#/server/civic/civic-api'
+import { lookupDistrictByAddress } from '#/server/civic/civic-api'
 import { findOrSyncRepresentativeByDistrict } from '#/server/congress/member-lookup'
 
 const LookupInput = z.object({
@@ -10,21 +10,14 @@ const LookupInput = z.object({
 export const lookupRepresentative = createServerFn({ method: 'POST' })
   .inputValidator(LookupInput)
   .handler(async ({ data }) => {
-    const civic = await lookupRepresentativeByAddress(data.address)
+    const district = await lookupDistrictByAddress(data.address)
 
-    if (!civic) {
+    if (!district) {
       return { type: 'not_found' as const }
     }
 
-    // Civic returns multiple reps when zip spans districts
-    if (civic.district === 'multi') {
-      return { type: 'multi_district' as const }
-    }
-
-    const rep = await findOrSyncRepresentativeByDistrict(
-      civic.name,
-      civic.district,
-    )
+    const districtKey = `${district.stateCode}-${district.district}`
+    const rep = await findOrSyncRepresentativeByDistrict('', districtKey)
 
     if (!rep) {
       return { type: 'not_found' as const }
