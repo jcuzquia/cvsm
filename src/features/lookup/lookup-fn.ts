@@ -1,13 +1,17 @@
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import { lookupDistrictByAddress } from '#/server/civic/civic-api'
-import { findOrSyncRepresentativeByDistrict } from '#/server/congress/member-lookup'
+import { findOrSyncRepresentativeByDistrict, findOrSyncSenatorsByState } from '#/server/congress/member-lookup'
+import type { MemberCard } from '#/server/congress/member-lookup'
+import { prisma } from '#/db'
 
 const LookupInput = z.object({
   address: z.string().min(5),
 })
 
-export const lookupRepresentative = createServerFn({ method: 'POST' })
+export type { MemberCard }
+
+export const lookupMembers = createServerFn({ method: 'POST' })
   .inputValidator(LookupInput)
   .handler(async ({ data }) => {
     const district = await lookupDistrictByAddress(data.address)
@@ -23,5 +27,17 @@ export const lookupRepresentative = createServerFn({ method: 'POST' })
       return { type: 'not_found' as const }
     }
 
-    return { type: 'found' as const, bioguideId: rep.bioguideId }
+    const repCard = await prisma.representative.findUnique({
+      where: { bioguideId: rep.bioguideId },
+      select: { bioguideId: true, name: true, party: true, chamber: true, state: true, district: true, imageUrl: true },
+    })
+
+    const senators = await findOrSyncSenatorsByState(district.stateCode)
+
+    const members: MemberCard[] = [
+      ...(repCard ? [repCard] : []),
+      ...senators,
+    ]
+
+    return { type: 'found' as const, members }
   })

@@ -2,14 +2,17 @@
 
 ## Core Concepts
 
-**Representative**
-A member of the US House of Representatives (not Senate, not state legislature). The subject of every Dashboard in MVP scope. The canonical internal record is seeded from Congress.gov `/members` and carries three external identifiers: Bioguide ID (Congress.gov), FEC Candidate ID (OpenFEC), and full name (used for Quiver Quantitative matching).
+**Member**
+A current member of the US Congress — either a US House Representative or a US Senator. The canonical internal record is seeded from Congress.gov `/members` and carries: Bioguide ID (Congress.gov), FEC Candidate ID (OpenFEC), full name (used for Quiver Quantitative matching), and a `chamber` field (`house` | `senate`). Senators carry `district = 0` (no district); House members carry their district number. Previously called "Representative" — renamed when Senate members were added to scope.
 
 **Voter**
-The end user of the app. Enters a zip code or address to look up their Representative. No account, no persistence — stateless lookup only.
+The end user of the app. Enters an address to look up their Members of Congress. No account, no persistence — stateless lookup only.
+
+**Member Selection**
+The intermediate UI state shown on the homepage after a successful Address Lookup. Displays a card for each of the 3 resolved Members (1 House + 2 Senate), showing name, party, chamber, photo, and district/state. The Voter clicks one card to navigate to that Member's Dashboard. Selection is ephemeral — not a route, not bookmarkable.
 
 **Dashboard**
-The per-Representative view. Shows three data layers: Funding Sources, Voting Record, and Stock Trades, plus the Follow the Money Score and LLM Summary. Computed and cached server-side; displayed to any Voter who looks up that Representative.
+The per-Member view. Shows three data layers: Funding Sources, Voting Record, and Stock Trades, plus the Follow the Money Score and LLM Summary. Computed and cached server-side; displayed to any Voter who selects a Member after an address lookup. For Senate Members, the Voting Record layer shows a placeholder (Senate vote sync is not yet implemented); Funding and Stock Trades render normally.
 
 **Influence Layer**
 The two data layers that show external influence on a Representative's voting behavior: Funding Sources (OpenFEC — PAC and donor industry money) and Voting Record (Congress.gov — how they actually voted). Together these form the core of the accountability story. Stock Trades are a third influence signal but are deferred to a later phase.
@@ -26,8 +29,8 @@ A 0–100 alignment score per Representative, broken down by Watchlist Industry.
 **Watchlist Industries**
 The 7 donor industry categories flagged for alignment scoring: defense, pharma, oil & gas, finance/banking, tech, foreign-interest PACs (e.g. AIPAC), real estate.
 
-**Prominent Representative**
-One of the top 100 House members ranked by: (1) full committee chairs, (2) ranking minority members, (3) subcommittee chairs, (4) years of service descending — all derived from Congress.gov `/members` and `/committees` endpoints. This ranking determines which Representatives get LLM Summaries pre-generated at launch vs. on-demand.
+**Prominent Member**
+One of the top 100 Members ranked by: (1) full committee chairs, (2) ranking minority members, (3) subcommittee chairs, (4) years of service descending — all derived from Congress.gov `/members` and `/committees` endpoints. This ranking determines which Members get LLM Summaries pre-generated at launch vs. on-demand. Previously called "Prominent Representative."
 
 **LLM Summary**
 A pre-generated, plain-English per-Representative summary following a strict 4-section template (bills sponsored, donor industries, stock trades, neutral pattern statement). Generated via the Vercel AI SDK `streamObject` call against `claude-sonnet-4-6`, returning a typed Zod-validated object with one field per section. Cached in Postgres. Staleness detected by comparing `generated_at` against `last_synced_at` per data type per Representative. For Prominent Representatives, pre-generated at launch. For remaining Representatives, generated on first Dashboard request — data layers render immediately while the summary streams in via Suspense.
@@ -41,5 +44,5 @@ Tiered background jobs that keep cached data fresh. Triggered on-demand inside s
 **Staleness Threshold**
 Votes: re-sync if `lastSyncedVotesAt` is older than 24 hours. Funding: re-sync if `lastSyncedFinanceAt` is older than 7 days (FEC data changes slowly).
 
-**Zip Code Lookup**
-The entry point flow. Accepts a full street address (preferred) or zip code. Resolves to a congressional district via the Google Civic Information API. If a bare zip code spans multiple districts, the UI prompts the Voter for a full street address. Always resolves to exactly one Representative.
+**Address Lookup**
+The entry point flow. Accepts a full street address (preferred) or zip code. Resolves to a congressional district via the US Census Bureau geocoding API (Google Civic Information API was deprecated in 2024). The result is a **Member Selection** — a list of 3 Members: the 1 House Representative for the resolved district, plus the 2 US Senators for the resolved state. The Voter selects one Member to view their Dashboard. If a bare zip code spans multiple districts, the UI prompts for a full street address.

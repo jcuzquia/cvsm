@@ -84,6 +84,7 @@ export const RepresentativeScalarFieldEnum = {
   name: 'name',
   state: 'state',
   district: 'district',
+  chamber: 'chamber',
   party: 'party',
   startYear: 'startYear',
   prominenceRank: 'prominenceRank',

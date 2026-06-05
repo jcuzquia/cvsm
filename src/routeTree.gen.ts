@@ -11,7 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as RepresentativeBioguideIdRouteImport } from './routes/representative/$bioguideId'
+import { Route as MemberBioguideIdRouteImport } from './routes/member/$bioguideId'
 
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
@@ -23,41 +23,40 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const RepresentativeBioguideIdRoute =
-  RepresentativeBioguideIdRouteImport.update({
-    id: '/representative/$bioguideId',
-    path: '/representative/$bioguideId',
-    getParentRoute: () => rootRouteImport,
-  } as any)
+const MemberBioguideIdRoute = MemberBioguideIdRouteImport.update({
+  id: '/member/$bioguideId',
+  path: '/member/$bioguideId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/representative/$bioguideId': typeof RepresentativeBioguideIdRoute
+  '/member/$bioguideId': typeof MemberBioguideIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/representative/$bioguideId': typeof RepresentativeBioguideIdRoute
+  '/member/$bioguideId': typeof MemberBioguideIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/representative/$bioguideId': typeof RepresentativeBioguideIdRoute
+  '/member/$bioguideId': typeof MemberBioguideIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/about' | '/representative/$bioguideId'
+  fullPaths: '/' | '/about' | '/member/$bioguideId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/about' | '/representative/$bioguideId'
-  id: '__root__' | '/' | '/about' | '/representative/$bioguideId'
+  to: '/' | '/about' | '/member/$bioguideId'
+  id: '__root__' | '/' | '/about' | '/member/$bioguideId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
-  RepresentativeBioguideIdRoute: typeof RepresentativeBioguideIdRoute
+  MemberBioguideIdRoute: typeof MemberBioguideIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -76,11 +75,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/representative/$bioguideId': {
-      id: '/representative/$bioguideId'
-      path: '/representative/$bioguideId'
-      fullPath: '/representative/$bioguideId'
-      preLoaderRoute: typeof RepresentativeBioguideIdRouteImport
+    '/member/$bioguideId': {
+      id: '/member/$bioguideId'
+      path: '/member/$bioguideId'
+      fullPath: '/member/$bioguideId'
+      preLoaderRoute: typeof MemberBioguideIdRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -89,7 +88,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
-  RepresentativeBioguideIdRoute: RepresentativeBioguideIdRoute,
+  MemberBioguideIdRoute: MemberBioguideIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

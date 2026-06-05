@@ -9,56 +9,57 @@ import TradesLayer from '#/features/dashboard/trades/TradesLayer'
 import FollowTheMoneyScore from '#/features/dashboard/score/FollowTheMoneyScore'
 import LlmSummaryPanel from '#/features/dashboard/summary/LlmSummaryPanel'
 
-const getRepresentative = createServerFn({ method: 'GET' })
+const getMember = createServerFn({ method: 'GET' })
   .inputValidator(z.object({ bioguideId: z.string() }))
   .handler(async ({ data }) => {
-    // Fetch from Congress.gov and upsert if not already in DB
     const found = await findOrSyncRepresentativeByBioguideId(data.bioguideId)
     if (!found) throw notFound()
 
-    const rep = await prisma.representative.findUnique({
+    const member = await prisma.representative.findUnique({
       where: { bioguideId: data.bioguideId },
     })
-    if (!rep) throw notFound()
-    return rep
+    if (!member) throw notFound()
+    return member
   })
 
-export const Route = createFileRoute('/representative/$bioguideId')({
+export const Route = createFileRoute('/member/$bioguideId')({
   loader: ({ params }) =>
-    getRepresentative({ data: { bioguideId: params.bioguideId } }),
-  component: RepresentativeDashboard,
+    getMember({ data: { bioguideId: params.bioguideId } }),
+  component: MemberDashboard,
   notFoundComponent: () => (
     <main className="page-wrap px-4 py-12 text-center">
-      <p className="text-(--sea-ink-soft)">Representative not found.</p>
+      <p className="text-(--sea-ink-soft)">Member not found.</p>
     </main>
   ),
 })
 
-function RepresentativeDashboard() {
-  const rep = Route.useLoaderData()
+function MemberDashboard() {
+  const member = Route.useLoaderData()
   const { bioguideId } = Route.useParams()
+  const isHouse = member.chamber === 'house'
+
+  const subtitle = isHouse
+    ? `${member.state}-${member.district} · ${member.party}`
+    : `Senator · ${member.state} · ${member.party}`
 
   return (
     <main className="page-wrap px-4 pb-16 pt-8">
-      {/* Header */}
       <header className="mb-8 flex items-start gap-4">
-        {rep.imageUrl && (
+        {member.imageUrl && (
           <img
-            src={rep.imageUrl}
-            alt={rep.name}
+            src={member.imageUrl}
+            alt={member.name}
             className="h-16 w-16 rounded-full object-cover ring-2 ring-(--line)"
           />
         )}
         <div>
-          <p className="island-kicker mb-1">
-            {rep.state}-{rep.district} · {rep.party}
-          </p>
+          <p className="island-kicker mb-1">{subtitle}</p>
           <h1 className="display-title text-3xl font-bold text-(--sea-ink) sm:text-4xl">
-            {rep.name}
+            {member.name}
           </h1>
-          {rep.websiteUrl && (
+          {member.websiteUrl && (
             <a
-              href={rep.websiteUrl}
+              href={member.websiteUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-1 inline-block text-xs text-(--lagoon-deep) hover:underline"
@@ -69,59 +70,40 @@ function RepresentativeDashboard() {
         </div>
       </header>
 
-      {/* Main grid */}
       <div className="grid gap-6 lg:grid-cols-3">
-
-        {/* Layer 1 — Funding Sources (2/3 width) */}
         <section className="island-shell rounded-2xl p-6 lg:col-span-2">
-          <h2 className="mb-1 text-lg font-semibold text-(--sea-ink)">
-            Funding Sources
-          </h2>
-          <p className="mb-4 text-xs text-(--sea-ink-soft)">
-            Top donor industries from FEC filings
-          </p>
+          <h2 className="mb-1 text-lg font-semibold text-(--sea-ink)">Funding Sources</h2>
+          <p className="mb-4 text-xs text-(--sea-ink-soft)">Top donor industries from FEC filings</p>
           <FundingLayer bioguideId={bioguideId} />
         </section>
 
-        {/* Follow the Money Score (1/3 width) */}
         <section className="island-shell rounded-2xl p-6">
-          <h2 className="mb-1 text-lg font-semibold text-(--sea-ink)">
-            Follow the Money
-          </h2>
-          <p className="mb-4 text-xs text-(--sea-ink-soft)">
-            Donor–vote alignment by industry
-          </p>
+          <h2 className="mb-1 text-lg font-semibold text-(--sea-ink)">Follow the Money</h2>
+          <p className="mb-4 text-xs text-(--sea-ink-soft)">Donor–vote alignment by industry</p>
           <FollowTheMoneyScore bioguideId={bioguideId} />
         </section>
 
-        {/* Layer 2 — Voting Record (2/3 width) */}
         <section className="island-shell rounded-2xl p-6 lg:col-span-2">
-          <h2 className="mb-1 text-lg font-semibold text-(--sea-ink)">
-            Voting Record
-          </h2>
-          <p className="mb-4 text-xs text-(--sea-ink-soft)">
-            Last 20 votes with bill summaries
-          </p>
-          <VotingLayer bioguideId={bioguideId} />
+          <h2 className="mb-1 text-lg font-semibold text-(--sea-ink)">Voting Record</h2>
+          <p className="mb-4 text-xs text-(--sea-ink-soft)">Last 20 votes with bill summaries</p>
+          {isHouse ? (
+            <VotingLayer bioguideId={bioguideId} />
+          ) : (
+            <p className="text-sm text-(--sea-ink-soft)">
+              Senate voting record not yet available.
+            </p>
+          )}
         </section>
 
-        {/* Layer 3 — Stock Trades (1/3 width) */}
         <section className="island-shell rounded-2xl p-6">
-          <h2 className="mb-1 text-lg font-semibold text-(--sea-ink)">
-            Stock Trades
-          </h2>
-          <p className="mb-4 text-xs text-(--sea-ink-soft)">
-            STOCK Act disclosures · last 12 months
-          </p>
+          <h2 className="mb-1 text-lg font-semibold text-(--sea-ink)">Stock Trades</h2>
+          <p className="mb-4 text-xs text-(--sea-ink-soft)">STOCK Act disclosures · last 12 months</p>
           <TradesLayer bioguideId={bioguideId} />
         </section>
       </div>
 
-      {/* LLM Summary */}
       <section className="island-shell mt-6 rounded-2xl p-6">
-        <h2 className="mb-1 text-lg font-semibold text-(--sea-ink)">
-          Summary
-        </h2>
+        <h2 className="mb-1 text-lg font-semibold text-(--sea-ink)">Summary</h2>
         <p className="mb-4 text-xs text-(--sea-ink-soft)">
           Plain-English overview — all facts from public record, no conclusions drawn
         </p>

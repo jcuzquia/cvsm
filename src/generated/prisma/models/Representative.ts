@@ -47,6 +47,7 @@ export type RepresentativeMinAggregateOutputType = {
   name: string | null
   state: string | null
   district: number | null
+  chamber: string | null
   party: string | null
   startYear: number | null
   prominenceRank: number | null
@@ -66,6 +67,7 @@ export type RepresentativeMaxAggregateOutputType = {
   name: string | null
   state: string | null
   district: number | null
+  chamber: string | null
   party: string | null
   startYear: number | null
   prominenceRank: number | null
@@ -85,6 +87,7 @@ export type RepresentativeCountAggregateOutputType = {
   name: number
   state: number
   district: number
+  chamber: number
   party: number
   startYear: number
   prominenceRank: number
@@ -120,6 +123,7 @@ export type RepresentativeMinAggregateInputType = {
   name?: true
   state?: true
   district?: true
+  chamber?: true
   party?: true
   startYear?: true
   prominenceRank?: true
@@ -139,6 +143,7 @@ export type RepresentativeMaxAggregateInputType = {
   name?: true
   state?: true
   district?: true
+  chamber?: true
   party?: true
   startYear?: true
   prominenceRank?: true
@@ -158,6 +163,7 @@ export type RepresentativeCountAggregateInputType = {
   name?: true
   state?: true
   district?: true
+  chamber?: true
   party?: true
   startYear?: true
   prominenceRank?: true
@@ -264,6 +270,7 @@ export type RepresentativeGroupByOutputType = {
   name: string
   state: string
   district: number
+  chamber: string
   party: string
   startYear: number
   prominenceRank: number | null
@@ -306,6 +313,7 @@ export type RepresentativeWhereInput = {
   name?: Prisma.StringFilter<"Representative"> | string
   state?: Prisma.StringFilter<"Representative"> | string
   district?: Prisma.IntFilter<"Representative"> | number
+  chamber?: Prisma.StringFilter<"Representative"> | string
   party?: Prisma.StringFilter<"Representative"> | string
   startYear?: Prisma.IntFilter<"Representative"> | number
   prominenceRank?: Prisma.IntNullableFilter<"Representative"> | number | null
@@ -330,6 +338,7 @@ export type RepresentativeOrderByWithRelationInput = {
   name?: Prisma.SortOrder
   state?: Prisma.SortOrder
   district?: Prisma.SortOrder
+  chamber?: Prisma.SortOrder
   party?: Prisma.SortOrder
   startYear?: Prisma.SortOrder
   prominenceRank?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -357,6 +366,7 @@ export type RepresentativeWhereUniqueInput = Prisma.AtLeast<{
   name?: Prisma.StringFilter<"Representative"> | string
   state?: Prisma.StringFilter<"Representative"> | string
   district?: Prisma.IntFilter<"Representative"> | number
+  chamber?: Prisma.StringFilter<"Representative"> | string
   party?: Prisma.StringFilter<"Representative"> | string
   startYear?: Prisma.IntFilter<"Representative"> | number
   prominenceRank?: Prisma.IntNullableFilter<"Representative"> | number | null
@@ -381,6 +391,7 @@ export type RepresentativeOrderByWithAggregationInput = {
   name?: Prisma.SortOrder
   state?: Prisma.SortOrder
   district?: Prisma.SortOrder
+  chamber?: Prisma.SortOrder
   party?: Prisma.SortOrder
   startYear?: Prisma.SortOrder
   prominenceRank?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -408,6 +419,7 @@ export type RepresentativeScalarWhereWithAggregatesInput = {
   name?: Prisma.StringWithAggregatesFilter<"Representative"> | string
   state?: Prisma.StringWithAggregatesFilter<"Representative"> | string
   district?: Prisma.IntWithAggregatesFilter<"Representative"> | number
+  chamber?: Prisma.StringWithAggregatesFilter<"Representative"> | string
   party?: Prisma.StringWithAggregatesFilter<"Representative"> | string
   startYear?: Prisma.IntWithAggregatesFilter<"Representative"> | number
   prominenceRank?: Prisma.IntNullableWithAggregatesFilter<"Representative"> | number | null
@@ -426,6 +438,7 @@ export type RepresentativeCreateInput = {
   name: string
   state: string
   district: number
+  chamber?: string
   party: string
   startYear: number
   prominenceRank?: number | null
@@ -450,6 +463,7 @@ export type RepresentativeUncheckedCreateInput = {
   name: string
   state: string
   district: number
+  chamber?: string
   party: string
   startYear: number
   prominenceRank?: number | null
@@ -473,6 +487,7 @@ export type RepresentativeUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   state?: Prisma.StringFieldUpdateOperationsInput | string
   district?: Prisma.IntFieldUpdateOperationsInput | number
+  chamber?: Prisma.StringFieldUpdateOperationsInput | string
   party?: Prisma.StringFieldUpdateOperationsInput | string
   startYear?: Prisma.IntFieldUpdateOperationsInput | number
   prominenceRank?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -497,6 +512,7 @@ export type RepresentativeUncheckedUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   state?: Prisma.StringFieldUpdateOperationsInput | string
   district?: Prisma.IntFieldUpdateOperationsInput | number
+  chamber?: Prisma.StringFieldUpdateOperationsInput | string
   party?: Prisma.StringFieldUpdateOperationsInput | string
   startYear?: Prisma.IntFieldUpdateOperationsInput | number
   prominenceRank?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -521,6 +537,7 @@ export type RepresentativeCreateManyInput = {
   name: string
   state: string
   district: number
+  chamber?: string
   party: string
   startYear: number
   prominenceRank?: number | null
@@ -539,6 +556,7 @@ export type RepresentativeUpdateManyMutationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   state?: Prisma.StringFieldUpdateOperationsInput | string
   district?: Prisma.IntFieldUpdateOperationsInput | number
+  chamber?: Prisma.StringFieldUpdateOperationsInput | string
   party?: Prisma.StringFieldUpdateOperationsInput | string
   startYear?: Prisma.IntFieldUpdateOperationsInput | number
   prominenceRank?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -558,6 +576,7 @@ export type RepresentativeUncheckedUpdateManyInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   state?: Prisma.StringFieldUpdateOperationsInput | string
   district?: Prisma.IntFieldUpdateOperationsInput | number
+  chamber?: Prisma.StringFieldUpdateOperationsInput | string
   party?: Prisma.StringFieldUpdateOperationsInput | string
   startYear?: Prisma.IntFieldUpdateOperationsInput | number
   prominenceRank?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -577,6 +596,7 @@ export type RepresentativeCountOrderByAggregateInput = {
   name?: Prisma.SortOrder
   state?: Prisma.SortOrder
   district?: Prisma.SortOrder
+  chamber?: Prisma.SortOrder
   party?: Prisma.SortOrder
   startYear?: Prisma.SortOrder
   prominenceRank?: Prisma.SortOrder
@@ -603,6 +623,7 @@ export type RepresentativeMaxOrderByAggregateInput = {
   name?: Prisma.SortOrder
   state?: Prisma.SortOrder
   district?: Prisma.SortOrder
+  chamber?: Prisma.SortOrder
   party?: Prisma.SortOrder
   startYear?: Prisma.SortOrder
   prominenceRank?: Prisma.SortOrder
@@ -622,6 +643,7 @@ export type RepresentativeMinOrderByAggregateInput = {
   name?: Prisma.SortOrder
   state?: Prisma.SortOrder
   district?: Prisma.SortOrder
+  chamber?: Prisma.SortOrder
   party?: Prisma.SortOrder
   startYear?: Prisma.SortOrder
   prominenceRank?: Prisma.SortOrder
@@ -754,6 +776,7 @@ export type RepresentativeCreateWithoutVotesInput = {
   name: string
   state: string
   district: number
+  chamber?: string
   party: string
   startYear: number
   prominenceRank?: number | null
@@ -777,6 +800,7 @@ export type RepresentativeUncheckedCreateWithoutVotesInput = {
   name: string
   state: string
   district: number
+  chamber?: string
   party: string
   startYear: number
   prominenceRank?: number | null
@@ -815,6 +839,7 @@ export type RepresentativeUpdateWithoutVotesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   state?: Prisma.StringFieldUpdateOperationsInput | string
   district?: Prisma.IntFieldUpdateOperationsInput | number
+  chamber?: Prisma.StringFieldUpdateOperationsInput | string
   party?: Prisma.StringFieldUpdateOperationsInput | string
   startYear?: Prisma.IntFieldUpdateOperationsInput | number
   prominenceRank?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -838,6 +863,7 @@ export type RepresentativeUncheckedUpdateWithoutVotesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   state?: Prisma.StringFieldUpdateOperationsInput | string
   district?: Prisma.IntFieldUpdateOperationsInput | number
+  chamber?: Prisma.StringFieldUpdateOperationsInput | string
   party?: Prisma.StringFieldUpdateOperationsInput | string
   startYear?: Prisma.IntFieldUpdateOperationsInput | number
   prominenceRank?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -860,6 +886,7 @@ export type RepresentativeCreateWithoutFundingSourcesInput = {
   name: string
   state: string
   district: number
+  chamber?: string
   party: string
   startYear: number
   prominenceRank?: number | null
@@ -883,6 +910,7 @@ export type RepresentativeUncheckedCreateWithoutFundingSourcesInput = {
   name: string
   state: string
   district: number
+  chamber?: string
   party: string
   startYear: number
   prominenceRank?: number | null
@@ -921,6 +949,7 @@ export type RepresentativeUpdateWithoutFundingSourcesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   state?: Prisma.StringFieldUpdateOperationsInput | string
   district?: Prisma.IntFieldUpdateOperationsInput | number
+  chamber?: Prisma.StringFieldUpdateOperationsInput | string
   party?: Prisma.StringFieldUpdateOperationsInput | string
   startYear?: Prisma.IntFieldUpdateOperationsInput | number
   prominenceRank?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -944,6 +973,7 @@ export type RepresentativeUncheckedUpdateWithoutFundingSourcesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   state?: Prisma.StringFieldUpdateOperationsInput | string
   district?: Prisma.IntFieldUpdateOperationsInput | number
+  chamber?: Prisma.StringFieldUpdateOperationsInput | string
   party?: Prisma.StringFieldUpdateOperationsInput | string
   startYear?: Prisma.IntFieldUpdateOperationsInput | number
   prominenceRank?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -966,6 +996,7 @@ export type RepresentativeCreateWithoutStockTradesInput = {
   name: string
   state: string
   district: number
+  chamber?: string
   party: string
   startYear: number
   prominenceRank?: number | null
@@ -989,6 +1020,7 @@ export type RepresentativeUncheckedCreateWithoutStockTradesInput = {
   name: string
   state: string
   district: number
+  chamber?: string
   party: string
   startYear: number
   prominenceRank?: number | null
@@ -1027,6 +1059,7 @@ export type RepresentativeUpdateWithoutStockTradesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   state?: Prisma.StringFieldUpdateOperationsInput | string
   district?: Prisma.IntFieldUpdateOperationsInput | number
+  chamber?: Prisma.StringFieldUpdateOperationsInput | string
   party?: Prisma.StringFieldUpdateOperationsInput | string
   startYear?: Prisma.IntFieldUpdateOperationsInput | number
   prominenceRank?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1050,6 +1083,7 @@ export type RepresentativeUncheckedUpdateWithoutStockTradesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   state?: Prisma.StringFieldUpdateOperationsInput | string
   district?: Prisma.IntFieldUpdateOperationsInput | number
+  chamber?: Prisma.StringFieldUpdateOperationsInput | string
   party?: Prisma.StringFieldUpdateOperationsInput | string
   startYear?: Prisma.IntFieldUpdateOperationsInput | number
   prominenceRank?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1072,6 +1106,7 @@ export type RepresentativeCreateWithoutLlmSummaryInput = {
   name: string
   state: string
   district: number
+  chamber?: string
   party: string
   startYear: number
   prominenceRank?: number | null
@@ -1095,6 +1130,7 @@ export type RepresentativeUncheckedCreateWithoutLlmSummaryInput = {
   name: string
   state: string
   district: number
+  chamber?: string
   party: string
   startYear: number
   prominenceRank?: number | null
@@ -1133,6 +1169,7 @@ export type RepresentativeUpdateWithoutLlmSummaryInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   state?: Prisma.StringFieldUpdateOperationsInput | string
   district?: Prisma.IntFieldUpdateOperationsInput | number
+  chamber?: Prisma.StringFieldUpdateOperationsInput | string
   party?: Prisma.StringFieldUpdateOperationsInput | string
   startYear?: Prisma.IntFieldUpdateOperationsInput | number
   prominenceRank?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1156,6 +1193,7 @@ export type RepresentativeUncheckedUpdateWithoutLlmSummaryInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   state?: Prisma.StringFieldUpdateOperationsInput | string
   district?: Prisma.IntFieldUpdateOperationsInput | number
+  chamber?: Prisma.StringFieldUpdateOperationsInput | string
   party?: Prisma.StringFieldUpdateOperationsInput | string
   startYear?: Prisma.IntFieldUpdateOperationsInput | number
   prominenceRank?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1178,6 +1216,7 @@ export type RepresentativeCreateWithoutFollowTheMoneyScoresInput = {
   name: string
   state: string
   district: number
+  chamber?: string
   party: string
   startYear: number
   prominenceRank?: number | null
@@ -1201,6 +1240,7 @@ export type RepresentativeUncheckedCreateWithoutFollowTheMoneyScoresInput = {
   name: string
   state: string
   district: number
+  chamber?: string
   party: string
   startYear: number
   prominenceRank?: number | null
@@ -1239,6 +1279,7 @@ export type RepresentativeUpdateWithoutFollowTheMoneyScoresInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   state?: Prisma.StringFieldUpdateOperationsInput | string
   district?: Prisma.IntFieldUpdateOperationsInput | number
+  chamber?: Prisma.StringFieldUpdateOperationsInput | string
   party?: Prisma.StringFieldUpdateOperationsInput | string
   startYear?: Prisma.IntFieldUpdateOperationsInput | number
   prominenceRank?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1262,6 +1303,7 @@ export type RepresentativeUncheckedUpdateWithoutFollowTheMoneyScoresInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   state?: Prisma.StringFieldUpdateOperationsInput | string
   district?: Prisma.IntFieldUpdateOperationsInput | number
+  chamber?: Prisma.StringFieldUpdateOperationsInput | string
   party?: Prisma.StringFieldUpdateOperationsInput | string
   startYear?: Prisma.IntFieldUpdateOperationsInput | number
   prominenceRank?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1343,6 +1385,7 @@ export type RepresentativeSelect<ExtArgs extends runtime.Types.Extensions.Intern
   name?: boolean
   state?: boolean
   district?: boolean
+  chamber?: boolean
   party?: boolean
   startYear?: boolean
   prominenceRank?: boolean
@@ -1368,6 +1411,7 @@ export type RepresentativeSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   name?: boolean
   state?: boolean
   district?: boolean
+  chamber?: boolean
   party?: boolean
   startYear?: boolean
   prominenceRank?: boolean
@@ -1387,6 +1431,7 @@ export type RepresentativeSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   name?: boolean
   state?: boolean
   district?: boolean
+  chamber?: boolean
   party?: boolean
   startYear?: boolean
   prominenceRank?: boolean
@@ -1406,6 +1451,7 @@ export type RepresentativeSelectScalar = {
   name?: boolean
   state?: boolean
   district?: boolean
+  chamber?: boolean
   party?: boolean
   startYear?: boolean
   prominenceRank?: boolean
@@ -1418,7 +1464,7 @@ export type RepresentativeSelectScalar = {
   updatedAt?: boolean
 }
 
-export type RepresentativeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "bioguideId" | "fecCandidateId" | "name" | "state" | "district" | "party" | "startYear" | "prominenceRank" | "imageUrl" | "websiteUrl" | "lastSyncedVotesAt" | "lastSyncedTradesAt" | "lastSyncedFinanceAt" | "createdAt" | "updatedAt", ExtArgs["result"]["representative"]>
+export type RepresentativeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "bioguideId" | "fecCandidateId" | "name" | "state" | "district" | "chamber" | "party" | "startYear" | "prominenceRank" | "imageUrl" | "websiteUrl" | "lastSyncedVotesAt" | "lastSyncedTradesAt" | "lastSyncedFinanceAt" | "createdAt" | "updatedAt", ExtArgs["result"]["representative"]>
 export type RepresentativeInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   votes?: boolean | Prisma.Representative$votesArgs<ExtArgs>
   fundingSources?: boolean | Prisma.Representative$fundingSourcesArgs<ExtArgs>
@@ -1446,6 +1492,7 @@ export type $RepresentativePayload<ExtArgs extends runtime.Types.Extensions.Inte
     name: string
     state: string
     district: number
+    chamber: string
     party: string
     startYear: number
     prominenceRank: number | null
@@ -1890,6 +1937,7 @@ export interface RepresentativeFieldRefs {
   readonly name: Prisma.FieldRef<"Representative", 'String'>
   readonly state: Prisma.FieldRef<"Representative", 'String'>
   readonly district: Prisma.FieldRef<"Representative", 'Int'>
+  readonly chamber: Prisma.FieldRef<"Representative", 'String'>
   readonly party: Prisma.FieldRef<"Representative", 'String'>
   readonly startYear: Prisma.FieldRef<"Representative", 'Int'>
   readonly prominenceRank: Prisma.FieldRef<"Representative", 'Int'>

@@ -34,6 +34,7 @@ function upsertData(member: NonNullable<Awaited<ReturnType<typeof fetchMemberByI
 }
 
 let seedInProgress = false
+let senateSeedInProgress = false
 
 /**
  * Fetches all 435 House members from Congress.gov (2 paginated calls) and
@@ -66,6 +67,81 @@ async function seedAllHouseMembers(): Promise<void> {
   } finally {
     seedInProgress = false
   }
+}
+
+export interface MemberCard {
+  bioguideId: string
+  name: string
+  party: string
+  chamber: string
+  state: string
+  district: number
+  imageUrl: string | null
+}
+
+/**
+ * Returns the 2 senators for a state from DB (fast path) or Congress.gov.
+ *
+ * The Congress.gov /member endpoint ignores chamber and state filter params —
+ * it returns all 535 members. Senators are identified by district === null in
+ * the API response (House members always have a district number). We paginate
+ * through the full member list and upsert senators with chamber = 'senate'.
+ */
+export async function findOrSyncSenatorsByState(stateCode: string): Promise<MemberCard[]> {
+  const state = stateCode.toUpperCase()
+
+  // Only use the fast path once the full 100-senator seed has run.
+  // If we have ≥ 90 senators in the DB, all states are covered.
+  const totalSenators = await prisma.representative.count({ where: { chamber: 'senate' } })
+  if (totalSenators >= 90) {
+    return prisma.representative.findMany({
+      where: { state, chamber: 'senate' },
+      select: { bioguideId: true, name: true, party: true, chamber: true, state: true, district: true, imageUrl: true },
+    })
+  }
+
+  if (!senateSeedInProgress) {
+    senateSeedInProgress = true
+    try {
+      const allMembers = []
+      let offset = 0
+      const limit = 250
+      while (true) {
+        const { members, total } = await fetchHouseMembers(offset, limit)
+        allMembers.push(...members)
+        offset += limit
+        if (offset >= total || members.length === 0) break
+      }
+
+      // district === null in the API response is the reliable senator marker
+      const senators = allMembers.filter((m) => m.bioguideId && m.district === null)
+      for (const senator of senators) {
+        const data = {
+          fecCandidateId: senator.identifiers?.fecIds?.[0] ?? null,
+          name: senator.name,
+          chamber: 'senate',
+          state: normalizeState(senator.state),
+          district: 0,
+          party: senator.partyName ?? 'Unknown',
+          startYear: senator.terms?.[0]?.startYear ?? new Date().getFullYear(),
+          imageUrl: senator.depiction?.imageUrl ?? null,
+          websiteUrl: senator.officialWebsiteUrl ?? null,
+        }
+        await prisma.representative.upsert({
+          where: { bioguideId: senator.bioguideId },
+          create: { bioguideId: senator.bioguideId, ...data },
+          update: data,
+        })
+      }
+    } finally {
+      senateSeedInProgress = false
+    }
+  }
+
+  return prisma.representative.findMany({
+    where: { state, chamber: 'senate' },
+    select: { bioguideId: true, name: true, party: true, chamber: true, state: true, district: true, imageUrl: true },
+  })
 }
 
 /**

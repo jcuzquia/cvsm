@@ -14,6 +14,7 @@ model Representative {
   name                String
   state               String
   district            Int
+  chamber             String    @default("house")
   party               String
   startYear           Int
   prominenceRank      Int?
