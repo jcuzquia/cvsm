@@ -48,6 +48,7 @@ export type FundingSourceMinAggregateOutputType = {
   amount: bigint | null
   electionCycle: number | null
   isWatchlist: boolean | null
+  contributionType: string | null
   createdAt: Date | null
 }
 
@@ -59,6 +60,7 @@ export type FundingSourceMaxAggregateOutputType = {
   amount: bigint | null
   electionCycle: number | null
   isWatchlist: boolean | null
+  contributionType: string | null
   createdAt: Date | null
 }
 
@@ -70,6 +72,7 @@ export type FundingSourceCountAggregateOutputType = {
   amount: number
   electionCycle: number
   isWatchlist: number
+  contributionType: number
   createdAt: number
   _all: number
 }
@@ -97,6 +100,7 @@ export type FundingSourceMinAggregateInputType = {
   amount?: true
   electionCycle?: true
   isWatchlist?: true
+  contributionType?: true
   createdAt?: true
 }
 
@@ -108,6 +112,7 @@ export type FundingSourceMaxAggregateInputType = {
   amount?: true
   electionCycle?: true
   isWatchlist?: true
+  contributionType?: true
   createdAt?: true
 }
 
@@ -119,6 +124,7 @@ export type FundingSourceCountAggregateInputType = {
   amount?: true
   electionCycle?: true
   isWatchlist?: true
+  contributionType?: true
   createdAt?: true
   _all?: true
 }
@@ -217,6 +223,7 @@ export type FundingSourceGroupByOutputType = {
   amount: bigint
   electionCycle: number
   isWatchlist: boolean
+  contributionType: string
   createdAt: Date
   _count: FundingSourceCountAggregateOutputType | null
   _avg: FundingSourceAvgAggregateOutputType | null
@@ -251,6 +258,7 @@ export type FundingSourceWhereInput = {
   amount?: Prisma.BigIntFilter<"FundingSource"> | bigint | number
   electionCycle?: Prisma.IntFilter<"FundingSource"> | number
   isWatchlist?: Prisma.BoolFilter<"FundingSource"> | boolean
+  contributionType?: Prisma.StringFilter<"FundingSource"> | string
   createdAt?: Prisma.DateTimeFilter<"FundingSource"> | Date | string
   representative?: Prisma.XOR<Prisma.RepresentativeScalarRelationFilter, Prisma.RepresentativeWhereInput>
 }
@@ -263,13 +271,14 @@ export type FundingSourceOrderByWithRelationInput = {
   amount?: Prisma.SortOrder
   electionCycle?: Prisma.SortOrder
   isWatchlist?: Prisma.SortOrder
+  contributionType?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   representative?: Prisma.RepresentativeOrderByWithRelationInput
 }
 
 export type FundingSourceWhereUniqueInput = Prisma.AtLeast<{
   id?: number
-  representativeId_industryName_electionCycle?: Prisma.FundingSourceRepresentativeIdIndustryNameElectionCycleCompoundUniqueInput
+  representativeId_industryName_electionCycle_contributionType?: Prisma.FundingSourceRepresentativeIdIndustryNameElectionCycleContributionTypeCompoundUniqueInput
   AND?: Prisma.FundingSourceWhereInput | Prisma.FundingSourceWhereInput[]
   OR?: Prisma.FundingSourceWhereInput[]
   NOT?: Prisma.FundingSourceWhereInput | Prisma.FundingSourceWhereInput[]
@@ -279,9 +288,10 @@ export type FundingSourceWhereUniqueInput = Prisma.AtLeast<{
   amount?: Prisma.BigIntFilter<"FundingSource"> | bigint | number
   electionCycle?: Prisma.IntFilter<"FundingSource"> | number
   isWatchlist?: Prisma.BoolFilter<"FundingSource"> | boolean
+  contributionType?: Prisma.StringFilter<"FundingSource"> | string
   createdAt?: Prisma.DateTimeFilter<"FundingSource"> | Date | string
   representative?: Prisma.XOR<Prisma.RepresentativeScalarRelationFilter, Prisma.RepresentativeWhereInput>
-}, "id" | "representativeId_industryName_electionCycle">
+}, "id" | "representativeId_industryName_electionCycle_contributionType">
 
 export type FundingSourceOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -291,6 +301,7 @@ export type FundingSourceOrderByWithAggregationInput = {
   amount?: Prisma.SortOrder
   electionCycle?: Prisma.SortOrder
   isWatchlist?: Prisma.SortOrder
+  contributionType?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.FundingSourceCountOrderByAggregateInput
   _avg?: Prisma.FundingSourceAvgOrderByAggregateInput
@@ -310,6 +321,7 @@ export type FundingSourceScalarWhereWithAggregatesInput = {
   amount?: Prisma.BigIntWithAggregatesFilter<"FundingSource"> | bigint | number
   electionCycle?: Prisma.IntWithAggregatesFilter<"FundingSource"> | number
   isWatchlist?: Prisma.BoolWithAggregatesFilter<"FundingSource"> | boolean
+  contributionType?: Prisma.StringWithAggregatesFilter<"FundingSource"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"FundingSource"> | Date | string
 }
 
@@ -319,6 +331,7 @@ export type FundingSourceCreateInput = {
   amount: bigint | number
   electionCycle: number
   isWatchlist?: boolean
+  contributionType?: string
   createdAt?: Date | string
   representative: Prisma.RepresentativeCreateNestedOneWithoutFundingSourcesInput
 }
@@ -331,6 +344,7 @@ export type FundingSourceUncheckedCreateInput = {
   amount: bigint | number
   electionCycle: number
   isWatchlist?: boolean
+  contributionType?: string
   createdAt?: Date | string
 }
 
@@ -340,6 +354,7 @@ export type FundingSourceUpdateInput = {
   amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   electionCycle?: Prisma.IntFieldUpdateOperationsInput | number
   isWatchlist?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  contributionType?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   representative?: Prisma.RepresentativeUpdateOneRequiredWithoutFundingSourcesNestedInput
 }
@@ -352,6 +367,7 @@ export type FundingSourceUncheckedUpdateInput = {
   amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   electionCycle?: Prisma.IntFieldUpdateOperationsInput | number
   isWatchlist?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  contributionType?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -363,6 +379,7 @@ export type FundingSourceCreateManyInput = {
   amount: bigint | number
   electionCycle: number
   isWatchlist?: boolean
+  contributionType?: string
   createdAt?: Date | string
 }
 
@@ -372,6 +389,7 @@ export type FundingSourceUpdateManyMutationInput = {
   amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   electionCycle?: Prisma.IntFieldUpdateOperationsInput | number
   isWatchlist?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  contributionType?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -383,6 +401,7 @@ export type FundingSourceUncheckedUpdateManyInput = {
   amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   electionCycle?: Prisma.IntFieldUpdateOperationsInput | number
   isWatchlist?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  contributionType?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -396,10 +415,11 @@ export type FundingSourceOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type FundingSourceRepresentativeIdIndustryNameElectionCycleCompoundUniqueInput = {
+export type FundingSourceRepresentativeIdIndustryNameElectionCycleContributionTypeCompoundUniqueInput = {
   representativeId: number
   industryName: string
   electionCycle: number
+  contributionType: string
 }
 
 export type FundingSourceCountOrderByAggregateInput = {
@@ -410,6 +430,7 @@ export type FundingSourceCountOrderByAggregateInput = {
   amount?: Prisma.SortOrder
   electionCycle?: Prisma.SortOrder
   isWatchlist?: Prisma.SortOrder
+  contributionType?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -428,6 +449,7 @@ export type FundingSourceMaxOrderByAggregateInput = {
   amount?: Prisma.SortOrder
   electionCycle?: Prisma.SortOrder
   isWatchlist?: Prisma.SortOrder
+  contributionType?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -439,6 +461,7 @@ export type FundingSourceMinOrderByAggregateInput = {
   amount?: Prisma.SortOrder
   electionCycle?: Prisma.SortOrder
   isWatchlist?: Prisma.SortOrder
+  contributionType?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -509,6 +532,7 @@ export type FundingSourceCreateWithoutRepresentativeInput = {
   amount: bigint | number
   electionCycle: number
   isWatchlist?: boolean
+  contributionType?: string
   createdAt?: Date | string
 }
 
@@ -519,6 +543,7 @@ export type FundingSourceUncheckedCreateWithoutRepresentativeInput = {
   amount: bigint | number
   electionCycle: number
   isWatchlist?: boolean
+  contributionType?: string
   createdAt?: Date | string
 }
 
@@ -559,6 +584,7 @@ export type FundingSourceScalarWhereInput = {
   amount?: Prisma.BigIntFilter<"FundingSource"> | bigint | number
   electionCycle?: Prisma.IntFilter<"FundingSource"> | number
   isWatchlist?: Prisma.BoolFilter<"FundingSource"> | boolean
+  contributionType?: Prisma.StringFilter<"FundingSource"> | string
   createdAt?: Prisma.DateTimeFilter<"FundingSource"> | Date | string
 }
 
@@ -569,6 +595,7 @@ export type FundingSourceCreateManyRepresentativeInput = {
   amount: bigint | number
   electionCycle: number
   isWatchlist?: boolean
+  contributionType?: string
   createdAt?: Date | string
 }
 
@@ -578,6 +605,7 @@ export type FundingSourceUpdateWithoutRepresentativeInput = {
   amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   electionCycle?: Prisma.IntFieldUpdateOperationsInput | number
   isWatchlist?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  contributionType?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -588,6 +616,7 @@ export type FundingSourceUncheckedUpdateWithoutRepresentativeInput = {
   amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   electionCycle?: Prisma.IntFieldUpdateOperationsInput | number
   isWatchlist?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  contributionType?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -598,6 +627,7 @@ export type FundingSourceUncheckedUpdateManyWithoutRepresentativeInput = {
   amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   electionCycle?: Prisma.IntFieldUpdateOperationsInput | number
   isWatchlist?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  contributionType?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -611,6 +641,7 @@ export type FundingSourceSelect<ExtArgs extends runtime.Types.Extensions.Interna
   amount?: boolean
   electionCycle?: boolean
   isWatchlist?: boolean
+  contributionType?: boolean
   createdAt?: boolean
   representative?: boolean | Prisma.RepresentativeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["fundingSource"]>
@@ -623,6 +654,7 @@ export type FundingSourceSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   amount?: boolean
   electionCycle?: boolean
   isWatchlist?: boolean
+  contributionType?: boolean
   createdAt?: boolean
   representative?: boolean | Prisma.RepresentativeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["fundingSource"]>
@@ -635,6 +667,7 @@ export type FundingSourceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   amount?: boolean
   electionCycle?: boolean
   isWatchlist?: boolean
+  contributionType?: boolean
   createdAt?: boolean
   representative?: boolean | Prisma.RepresentativeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["fundingSource"]>
@@ -647,10 +680,11 @@ export type FundingSourceSelectScalar = {
   amount?: boolean
   electionCycle?: boolean
   isWatchlist?: boolean
+  contributionType?: boolean
   createdAt?: boolean
 }
 
-export type FundingSourceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "representativeId" | "industryName" | "openSecretsCode" | "amount" | "electionCycle" | "isWatchlist" | "createdAt", ExtArgs["result"]["fundingSource"]>
+export type FundingSourceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "representativeId" | "industryName" | "openSecretsCode" | "amount" | "electionCycle" | "isWatchlist" | "contributionType" | "createdAt", ExtArgs["result"]["fundingSource"]>
 export type FundingSourceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   representative?: boolean | Prisma.RepresentativeDefaultArgs<ExtArgs>
 }
@@ -674,6 +708,7 @@ export type $FundingSourcePayload<ExtArgs extends runtime.Types.Extensions.Inter
     amount: bigint
     electionCycle: number
     isWatchlist: boolean
+    contributionType: string
     createdAt: Date
   }, ExtArgs["result"]["fundingSource"]>
   composites: {}
@@ -1106,6 +1141,7 @@ export interface FundingSourceFieldRefs {
   readonly amount: Prisma.FieldRef<"FundingSource", 'BigInt'>
   readonly electionCycle: Prisma.FieldRef<"FundingSource", 'Int'>
   readonly isWatchlist: Prisma.FieldRef<"FundingSource", 'Boolean'>
+  readonly contributionType: Prisma.FieldRef<"FundingSource", 'String'>
   readonly createdAt: Prisma.FieldRef<"FundingSource", 'DateTime'>
 }
     

@@ -69,6 +69,52 @@ async function seedAllHouseMembers(): Promise<void> {
   }
 }
 
+/**
+ * Seeds ALL current members of Congress (House + Senate) in one paginated pass.
+ * Congress.gov's /member endpoint ignores the chamber filter and returns all
+ * ~535 members; senators are identified by district === null. Sets the chamber
+ * correctly for each (unlike the older seedAllHouseMembers, which left senators
+ * at the default chamber). Idempotent upsert by bioguideId. Used by the Vote
+ * Corpus backfill so every member exists before roll-call votes are inserted.
+ */
+export async function seedAllMembers(): Promise<{ house: number; senate: number }> {
+  const allMembers = []
+  let offset = 0
+  const limit = 250
+  while (true) {
+    const { members, total } = await fetchHouseMembers(offset, limit)
+    allMembers.push(...members)
+    offset += limit
+    if (offset >= total || members.length === 0) break
+  }
+
+  let house = 0
+  let senate = 0
+  for (const member of allMembers) {
+    if (!member.bioguideId) continue
+    const isSenator = member.district === null
+    const data = {
+      fecCandidateId: member.identifiers?.fecIds?.[0] ?? null,
+      name: member.name,
+      chamber: isSenator ? 'senate' : 'house',
+      state: normalizeState(member.state),
+      district: member.district ?? 0,
+      party: member.partyName ?? 'Unknown',
+      startYear: member.terms?.[0]?.startYear ?? new Date().getFullYear(),
+      imageUrl: member.depiction?.imageUrl ?? null,
+      websiteUrl: member.officialWebsiteUrl ?? null,
+    }
+    await prisma.representative.upsert({
+      where: { bioguideId: member.bioguideId },
+      create: { bioguideId: member.bioguideId, ...data },
+      update: data,
+    })
+    if (isSenator) senate++
+    else house++
+  }
+  return { house, senate }
+}
+
 export interface MemberCard {
   bioguideId: string
   name: string

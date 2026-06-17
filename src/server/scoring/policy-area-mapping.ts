@@ -13,7 +13,7 @@ export const POLICY_AREA_TO_WATCHLIST: Record<
   // Defense
   'Armed Forces and National Security': ['defense'],
   'Emergency Management': ['defense'],
-  'International Affairs': ['defense', 'foreign-interest-pacs'],
+  'International Affairs': ['defense', 'pro-israel-pacs'],
 
   // Pharma / Health
   Health: ['pharma'],
@@ -40,8 +40,8 @@ export const POLICY_AREA_TO_WATCHLIST: Record<
   'Housing and Community Development': ['real-estate'],
 
   // Foreign Interest PACs
-  'Foreign Policy': ['foreign-interest-pacs'],
-  'International Organizations': ['foreign-interest-pacs'],
+  'Foreign Policy': ['pro-israel-pacs'],
+  'International Organizations': ['pro-israel-pacs'],
 
   // No watchlist relevance
   Agriculture: null,

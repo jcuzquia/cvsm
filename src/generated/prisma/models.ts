@@ -10,10 +10,12 @@
  */
 export type * from './models/Representative.ts'
 export type * from './models/Bill.ts'
+export type * from './models/BillIndustryStance.ts'
 export type * from './models/RepresentativeVote.ts'
 export type * from './models/FundingSource.ts'
 export type * from './models/StockTrade.ts'
 export type * from './models/TickerSector.ts'
+export type * from './models/SyncState.ts'
 export type * from './models/LlmSummary.ts'
 export type * from './models/FollowTheMoneyScore.ts'
 export type * from './commonInputTypes.ts'

@@ -1,6 +1,6 @@
 # ADR 0003 — Static policy area mapping for Follow the Money Score (not LLM)
 
-**Status**: Accepted
+**Status**: Accepted — partially amended by [ADR 0005](0005-directional-money-vote-alignment-signal.md) (the static mapping still decides industry *relevance*; an LLM layer was later added on top to decide bill *direction*)
 
 ## Context
 The Follow the Money Score requires mapping each vote to a donor industry to measure alignment. Two viable approaches existed: (1) use an LLM to classify each bill's relevance to donor industries at sync time, or (2) maintain a static mapping from Congress.gov's ~32 policy area labels to the 7 Watchlist Industries.

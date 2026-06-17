@@ -386,10 +386,12 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 export const ModelName = {
   Representative: 'Representative',
   Bill: 'Bill',
+  BillIndustryStance: 'BillIndustryStance',
   RepresentativeVote: 'RepresentativeVote',
   FundingSource: 'FundingSource',
   StockTrade: 'StockTrade',
   TickerSector: 'TickerSector',
+  SyncState: 'SyncState',
   LlmSummary: 'LlmSummary',
   FollowTheMoneyScore: 'FollowTheMoneyScore'
 } as const
@@ -407,7 +409,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "representative" | "bill" | "representativeVote" | "fundingSource" | "stockTrade" | "tickerSector" | "llmSummary" | "followTheMoneyScore"
+    modelProps: "representative" | "bill" | "billIndustryStance" | "representativeVote" | "fundingSource" | "stockTrade" | "tickerSector" | "syncState" | "llmSummary" | "followTheMoneyScore"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -556,6 +558,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.BillCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.BillCountAggregateOutputType> | number
+        }
+      }
+    }
+    BillIndustryStance: {
+      payload: Prisma.$BillIndustryStancePayload<ExtArgs>
+      fields: Prisma.BillIndustryStanceFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.BillIndustryStanceFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillIndustryStancePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.BillIndustryStanceFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillIndustryStancePayload>
+        }
+        findFirst: {
+          args: Prisma.BillIndustryStanceFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillIndustryStancePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.BillIndustryStanceFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillIndustryStancePayload>
+        }
+        findMany: {
+          args: Prisma.BillIndustryStanceFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillIndustryStancePayload>[]
+        }
+        create: {
+          args: Prisma.BillIndustryStanceCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillIndustryStancePayload>
+        }
+        createMany: {
+          args: Prisma.BillIndustryStanceCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.BillIndustryStanceCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillIndustryStancePayload>[]
+        }
+        delete: {
+          args: Prisma.BillIndustryStanceDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillIndustryStancePayload>
+        }
+        update: {
+          args: Prisma.BillIndustryStanceUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillIndustryStancePayload>
+        }
+        deleteMany: {
+          args: Prisma.BillIndustryStanceDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.BillIndustryStanceUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.BillIndustryStanceUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillIndustryStancePayload>[]
+        }
+        upsert: {
+          args: Prisma.BillIndustryStanceUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillIndustryStancePayload>
+        }
+        aggregate: {
+          args: Prisma.BillIndustryStanceAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateBillIndustryStance>
+        }
+        groupBy: {
+          args: Prisma.BillIndustryStanceGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BillIndustryStanceGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.BillIndustryStanceCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BillIndustryStanceCountAggregateOutputType> | number
         }
       }
     }
@@ -855,6 +931,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    SyncState: {
+      payload: Prisma.$SyncStatePayload<ExtArgs>
+      fields: Prisma.SyncStateFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SyncStateFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SyncStatePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SyncStateFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SyncStatePayload>
+        }
+        findFirst: {
+          args: Prisma.SyncStateFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SyncStatePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SyncStateFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SyncStatePayload>
+        }
+        findMany: {
+          args: Prisma.SyncStateFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SyncStatePayload>[]
+        }
+        create: {
+          args: Prisma.SyncStateCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SyncStatePayload>
+        }
+        createMany: {
+          args: Prisma.SyncStateCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SyncStateCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SyncStatePayload>[]
+        }
+        delete: {
+          args: Prisma.SyncStateDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SyncStatePayload>
+        }
+        update: {
+          args: Prisma.SyncStateUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SyncStatePayload>
+        }
+        deleteMany: {
+          args: Prisma.SyncStateDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SyncStateUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SyncStateUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SyncStatePayload>[]
+        }
+        upsert: {
+          args: Prisma.SyncStateUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SyncStatePayload>
+        }
+        aggregate: {
+          args: Prisma.SyncStateAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSyncState>
+        }
+        groupBy: {
+          args: Prisma.SyncStateGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SyncStateGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SyncStateCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SyncStateCountAggregateOutputType> | number
+        }
+      }
+    }
     LlmSummary: {
       payload: Prisma.$LlmSummaryPayload<ExtArgs>
       fields: Prisma.LlmSummaryFieldRefs
@@ -1078,6 +1228,17 @@ export const BillScalarFieldEnum = {
 export type BillScalarFieldEnum = (typeof BillScalarFieldEnum)[keyof typeof BillScalarFieldEnum]
 
 
+export const BillIndustryStanceScalarFieldEnum = {
+  id: 'id',
+  billId: 'billId',
+  watchlistIndustry: 'watchlistIndustry',
+  stance: 'stance',
+  reason: 'reason'
+} as const
+
+export type BillIndustryStanceScalarFieldEnum = (typeof BillIndustryStanceScalarFieldEnum)[keyof typeof BillIndustryStanceScalarFieldEnum]
+
+
 export const RepresentativeVoteScalarFieldEnum = {
   id: 'id',
   representativeId: 'representativeId',
@@ -1099,6 +1260,7 @@ export const FundingSourceScalarFieldEnum = {
   amount: 'amount',
   electionCycle: 'electionCycle',
   isWatchlist: 'isWatchlist',
+  contributionType: 'contributionType',
   createdAt: 'createdAt'
 } as const
 
@@ -1132,6 +1294,15 @@ export const TickerSectorScalarFieldEnum = {
 export type TickerSectorScalarFieldEnum = (typeof TickerSectorScalarFieldEnum)[keyof typeof TickerSectorScalarFieldEnum]
 
 
+export const SyncStateScalarFieldEnum = {
+  key: 'key',
+  cursor: 'cursor',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SyncStateScalarFieldEnum = (typeof SyncStateScalarFieldEnum)[keyof typeof SyncStateScalarFieldEnum]
+
+
 export const LlmSummaryScalarFieldEnum = {
   id: 'id',
   representativeId: 'representativeId',
@@ -1146,8 +1317,15 @@ export const FollowTheMoneyScoreScalarFieldEnum = {
   id: 'id',
   representativeId: 'representativeId',
   industry: 'industry',
-  score: 'score',
   cycle: 'cycle',
+  countableVotes: 'countableVotes',
+  favorableVotes: 'favorableVotes',
+  alignmentRate: 'alignmentRate',
+  moneyDirect: 'moneyDirect',
+  moneyBundled: 'moneyBundled',
+  moneyIE: 'moneyIE',
+  networkMoneyDeployed: 'networkMoneyDeployed',
+  dollarPerFavorableVote: 'dollarPerFavorableVote',
   computedAt: 'computedAt'
 } as const
 
@@ -1402,10 +1580,12 @@ export type PrismaClientOptions = ({
 export type GlobalOmitConfig = {
   representative?: Prisma.RepresentativeOmit
   bill?: Prisma.BillOmit
+  billIndustryStance?: Prisma.BillIndustryStanceOmit
   representativeVote?: Prisma.RepresentativeVoteOmit
   fundingSource?: Prisma.FundingSourceOmit
   stockTrade?: Prisma.StockTradeOmit
   tickerSector?: Prisma.TickerSectorOmit
+  syncState?: Prisma.SyncStateOmit
   llmSummary?: Prisma.LlmSummaryOmit
   followTheMoneyScore?: Prisma.FollowTheMoneyScoreOmit
 }

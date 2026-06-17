@@ -52,6 +52,11 @@ export type Representative = Prisma.RepresentativeModel
  */
 export type Bill = Prisma.BillModel
 /**
+ * Model BillIndustryStance
+ * 
+ */
+export type BillIndustryStance = Prisma.BillIndustryStanceModel
+/**
  * Model RepresentativeVote
  * 
  */
@@ -71,6 +76,11 @@ export type StockTrade = Prisma.StockTradeModel
  * 
  */
 export type TickerSector = Prisma.TickerSectorModel
+/**
+ * Model SyncState
+ * 
+ */
+export type SyncState = Prisma.SyncStateModel
 /**
  * Model LlmSummary
  * 

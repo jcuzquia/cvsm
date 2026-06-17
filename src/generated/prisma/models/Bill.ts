@@ -199,6 +199,7 @@ export type BillWhereInput = {
   introducedAt?: Prisma.DateTimeNullableFilter<"Bill"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Bill"> | Date | string
   votes?: Prisma.RepresentativeVoteListRelationFilter
+  stances?: Prisma.BillIndustryStanceListRelationFilter
 }
 
 export type BillOrderByWithRelationInput = {
@@ -210,6 +211,7 @@ export type BillOrderByWithRelationInput = {
   introducedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   votes?: Prisma.RepresentativeVoteOrderByRelationAggregateInput
+  stances?: Prisma.BillIndustryStanceOrderByRelationAggregateInput
 }
 
 export type BillWhereUniqueInput = Prisma.AtLeast<{
@@ -224,6 +226,7 @@ export type BillWhereUniqueInput = Prisma.AtLeast<{
   introducedAt?: Prisma.DateTimeNullableFilter<"Bill"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Bill"> | Date | string
   votes?: Prisma.RepresentativeVoteListRelationFilter
+  stances?: Prisma.BillIndustryStanceListRelationFilter
 }, "id">
 
 export type BillOrderByWithAggregationInput = {
@@ -261,6 +264,7 @@ export type BillCreateInput = {
   introducedAt?: Date | string | null
   createdAt?: Date | string
   votes?: Prisma.RepresentativeVoteCreateNestedManyWithoutBillInput
+  stances?: Prisma.BillIndustryStanceCreateNestedManyWithoutBillInput
 }
 
 export type BillUncheckedCreateInput = {
@@ -272,6 +276,7 @@ export type BillUncheckedCreateInput = {
   introducedAt?: Date | string | null
   createdAt?: Date | string
   votes?: Prisma.RepresentativeVoteUncheckedCreateNestedManyWithoutBillInput
+  stances?: Prisma.BillIndustryStanceUncheckedCreateNestedManyWithoutBillInput
 }
 
 export type BillUpdateInput = {
@@ -283,6 +288,7 @@ export type BillUpdateInput = {
   introducedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   votes?: Prisma.RepresentativeVoteUpdateManyWithoutBillNestedInput
+  stances?: Prisma.BillIndustryStanceUpdateManyWithoutBillNestedInput
 }
 
 export type BillUncheckedUpdateInput = {
@@ -294,6 +300,7 @@ export type BillUncheckedUpdateInput = {
   introducedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   votes?: Prisma.RepresentativeVoteUncheckedUpdateManyWithoutBillNestedInput
+  stances?: Prisma.BillIndustryStanceUncheckedUpdateManyWithoutBillNestedInput
 }
 
 export type BillCreateManyInput = {
@@ -361,6 +368,20 @@ export type BillScalarRelationFilter = {
   isNot?: Prisma.BillWhereInput
 }
 
+export type BillCreateNestedOneWithoutStancesInput = {
+  create?: Prisma.XOR<Prisma.BillCreateWithoutStancesInput, Prisma.BillUncheckedCreateWithoutStancesInput>
+  connectOrCreate?: Prisma.BillCreateOrConnectWithoutStancesInput
+  connect?: Prisma.BillWhereUniqueInput
+}
+
+export type BillUpdateOneRequiredWithoutStancesNestedInput = {
+  create?: Prisma.XOR<Prisma.BillCreateWithoutStancesInput, Prisma.BillUncheckedCreateWithoutStancesInput>
+  connectOrCreate?: Prisma.BillCreateOrConnectWithoutStancesInput
+  upsert?: Prisma.BillUpsertWithoutStancesInput
+  connect?: Prisma.BillWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BillUpdateToOneWithWhereWithoutStancesInput, Prisma.BillUpdateWithoutStancesInput>, Prisma.BillUncheckedUpdateWithoutStancesInput>
+}
+
 export type BillCreateNestedOneWithoutVotesInput = {
   create?: Prisma.XOR<Prisma.BillCreateWithoutVotesInput, Prisma.BillUncheckedCreateWithoutVotesInput>
   connectOrCreate?: Prisma.BillCreateOrConnectWithoutVotesInput
@@ -375,6 +396,66 @@ export type BillUpdateOneRequiredWithoutVotesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.BillUpdateToOneWithWhereWithoutVotesInput, Prisma.BillUpdateWithoutVotesInput>, Prisma.BillUncheckedUpdateWithoutVotesInput>
 }
 
+export type BillCreateWithoutStancesInput = {
+  id: string
+  title: string
+  policyArea?: string | null
+  watchlistIndustry?: string | null
+  summaryLlm?: string | null
+  introducedAt?: Date | string | null
+  createdAt?: Date | string
+  votes?: Prisma.RepresentativeVoteCreateNestedManyWithoutBillInput
+}
+
+export type BillUncheckedCreateWithoutStancesInput = {
+  id: string
+  title: string
+  policyArea?: string | null
+  watchlistIndustry?: string | null
+  summaryLlm?: string | null
+  introducedAt?: Date | string | null
+  createdAt?: Date | string
+  votes?: Prisma.RepresentativeVoteUncheckedCreateNestedManyWithoutBillInput
+}
+
+export type BillCreateOrConnectWithoutStancesInput = {
+  where: Prisma.BillWhereUniqueInput
+  create: Prisma.XOR<Prisma.BillCreateWithoutStancesInput, Prisma.BillUncheckedCreateWithoutStancesInput>
+}
+
+export type BillUpsertWithoutStancesInput = {
+  update: Prisma.XOR<Prisma.BillUpdateWithoutStancesInput, Prisma.BillUncheckedUpdateWithoutStancesInput>
+  create: Prisma.XOR<Prisma.BillCreateWithoutStancesInput, Prisma.BillUncheckedCreateWithoutStancesInput>
+  where?: Prisma.BillWhereInput
+}
+
+export type BillUpdateToOneWithWhereWithoutStancesInput = {
+  where?: Prisma.BillWhereInput
+  data: Prisma.XOR<Prisma.BillUpdateWithoutStancesInput, Prisma.BillUncheckedUpdateWithoutStancesInput>
+}
+
+export type BillUpdateWithoutStancesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  policyArea?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  watchlistIndustry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summaryLlm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  introducedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  votes?: Prisma.RepresentativeVoteUpdateManyWithoutBillNestedInput
+}
+
+export type BillUncheckedUpdateWithoutStancesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  policyArea?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  watchlistIndustry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summaryLlm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  introducedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  votes?: Prisma.RepresentativeVoteUncheckedUpdateManyWithoutBillNestedInput
+}
+
 export type BillCreateWithoutVotesInput = {
   id: string
   title: string
@@ -383,6 +464,7 @@ export type BillCreateWithoutVotesInput = {
   summaryLlm?: string | null
   introducedAt?: Date | string | null
   createdAt?: Date | string
+  stances?: Prisma.BillIndustryStanceCreateNestedManyWithoutBillInput
 }
 
 export type BillUncheckedCreateWithoutVotesInput = {
@@ -393,6 +475,7 @@ export type BillUncheckedCreateWithoutVotesInput = {
   summaryLlm?: string | null
   introducedAt?: Date | string | null
   createdAt?: Date | string
+  stances?: Prisma.BillIndustryStanceUncheckedCreateNestedManyWithoutBillInput
 }
 
 export type BillCreateOrConnectWithoutVotesInput = {
@@ -419,6 +502,7 @@ export type BillUpdateWithoutVotesInput = {
   summaryLlm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introducedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stances?: Prisma.BillIndustryStanceUpdateManyWithoutBillNestedInput
 }
 
 export type BillUncheckedUpdateWithoutVotesInput = {
@@ -429,6 +513,7 @@ export type BillUncheckedUpdateWithoutVotesInput = {
   summaryLlm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introducedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stances?: Prisma.BillIndustryStanceUncheckedUpdateManyWithoutBillNestedInput
 }
 
 
@@ -438,10 +523,12 @@ export type BillUncheckedUpdateWithoutVotesInput = {
 
 export type BillCountOutputType = {
   votes: number
+  stances: number
 }
 
 export type BillCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   votes?: boolean | BillCountOutputTypeCountVotesArgs
+  stances?: boolean | BillCountOutputTypeCountStancesArgs
 }
 
 /**
@@ -461,6 +548,13 @@ export type BillCountOutputTypeCountVotesArgs<ExtArgs extends runtime.Types.Exte
   where?: Prisma.RepresentativeVoteWhereInput
 }
 
+/**
+ * BillCountOutputType without action
+ */
+export type BillCountOutputTypeCountStancesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BillIndustryStanceWhereInput
+}
+
 
 export type BillSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -471,6 +565,7 @@ export type BillSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   introducedAt?: boolean
   createdAt?: boolean
   votes?: boolean | Prisma.Bill$votesArgs<ExtArgs>
+  stances?: boolean | Prisma.Bill$stancesArgs<ExtArgs>
   _count?: boolean | Prisma.BillCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["bill"]>
 
@@ -507,6 +602,7 @@ export type BillSelectScalar = {
 export type BillOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "policyArea" | "watchlistIndustry" | "summaryLlm" | "introducedAt" | "createdAt", ExtArgs["result"]["bill"]>
 export type BillInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   votes?: boolean | Prisma.Bill$votesArgs<ExtArgs>
+  stances?: boolean | Prisma.Bill$stancesArgs<ExtArgs>
   _count?: boolean | Prisma.BillCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type BillIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -516,6 +612,7 @@ export type $BillPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   name: "Bill"
   objects: {
     votes: Prisma.$RepresentativeVotePayload<ExtArgs>[]
+    stances: Prisma.$BillIndustryStancePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -920,6 +1017,7 @@ readonly fields: BillFieldRefs;
 export interface Prisma__BillClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   votes<T extends Prisma.Bill$votesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Bill$votesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RepresentativeVotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  stances<T extends Prisma.Bill$stancesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Bill$stancesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BillIndustryStancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1370,6 +1468,30 @@ export type Bill$votesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs
   take?: number
   skip?: number
   distinct?: Prisma.RepresentativeVoteScalarFieldEnum | Prisma.RepresentativeVoteScalarFieldEnum[]
+}
+
+/**
+ * Bill.stances
+ */
+export type Bill$stancesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BillIndustryStance
+   */
+  select?: Prisma.BillIndustryStanceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BillIndustryStance
+   */
+  omit?: Prisma.BillIndustryStanceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BillIndustryStanceInclude<ExtArgs> | null
+  where?: Prisma.BillIndustryStanceWhereInput
+  orderBy?: Prisma.BillIndustryStanceOrderByWithRelationInput | Prisma.BillIndustryStanceOrderByWithRelationInput[]
+  cursor?: Prisma.BillIndustryStanceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BillIndustryStanceScalarFieldEnum | Prisma.BillIndustryStanceScalarFieldEnum[]
 }
 
 /**

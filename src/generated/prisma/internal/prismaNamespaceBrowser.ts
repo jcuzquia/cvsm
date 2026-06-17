@@ -53,10 +53,12 @@ export const AnyNull = runtime.AnyNull
 export const ModelName = {
   Representative: 'Representative',
   Bill: 'Bill',
+  BillIndustryStance: 'BillIndustryStance',
   RepresentativeVote: 'RepresentativeVote',
   FundingSource: 'FundingSource',
   StockTrade: 'StockTrade',
   TickerSector: 'TickerSector',
+  SyncState: 'SyncState',
   LlmSummary: 'LlmSummary',
   FollowTheMoneyScore: 'FollowTheMoneyScore'
 } as const
@@ -113,6 +115,17 @@ export const BillScalarFieldEnum = {
 export type BillScalarFieldEnum = (typeof BillScalarFieldEnum)[keyof typeof BillScalarFieldEnum]
 
 
+export const BillIndustryStanceScalarFieldEnum = {
+  id: 'id',
+  billId: 'billId',
+  watchlistIndustry: 'watchlistIndustry',
+  stance: 'stance',
+  reason: 'reason'
+} as const
+
+export type BillIndustryStanceScalarFieldEnum = (typeof BillIndustryStanceScalarFieldEnum)[keyof typeof BillIndustryStanceScalarFieldEnum]
+
+
 export const RepresentativeVoteScalarFieldEnum = {
   id: 'id',
   representativeId: 'representativeId',
@@ -134,6 +147,7 @@ export const FundingSourceScalarFieldEnum = {
   amount: 'amount',
   electionCycle: 'electionCycle',
   isWatchlist: 'isWatchlist',
+  contributionType: 'contributionType',
   createdAt: 'createdAt'
 } as const
 
@@ -167,6 +181,15 @@ export const TickerSectorScalarFieldEnum = {
 export type TickerSectorScalarFieldEnum = (typeof TickerSectorScalarFieldEnum)[keyof typeof TickerSectorScalarFieldEnum]
 
 
+export const SyncStateScalarFieldEnum = {
+  key: 'key',
+  cursor: 'cursor',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SyncStateScalarFieldEnum = (typeof SyncStateScalarFieldEnum)[keyof typeof SyncStateScalarFieldEnum]
+
+
 export const LlmSummaryScalarFieldEnum = {
   id: 'id',
   representativeId: 'representativeId',
@@ -181,8 +204,15 @@ export const FollowTheMoneyScoreScalarFieldEnum = {
   id: 'id',
   representativeId: 'representativeId',
   industry: 'industry',
-  score: 'score',
   cycle: 'cycle',
+  countableVotes: 'countableVotes',
+  favorableVotes: 'favorableVotes',
+  alignmentRate: 'alignmentRate',
+  moneyDirect: 'moneyDirect',
+  moneyBundled: 'moneyBundled',
+  moneyIE: 'moneyIE',
+  networkMoneyDeployed: 'networkMoneyDeployed',
+  dollarPerFavorableVote: 'dollarPerFavorableVote',
   computedAt: 'computedAt'
 } as const
 

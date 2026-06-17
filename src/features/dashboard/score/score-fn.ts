@@ -36,15 +36,35 @@ export const getScores = createServerFn({ method: 'GET' })
 
     const scores = await prisma.followTheMoneyScore.findMany({
       where: { representativeId: rep.id },
-      orderBy: { score: 'desc' },
     })
 
-    return scores.map((s) => ({
-      ...s,
+    // Sort: industries with an alignment verdict first (most favorable first),
+    // then those with money but insufficient record (most money first).
+    const sorted = scores.sort((a, b) => {
+      const aHas = a.alignmentRate != null
+      const bHas = b.alignmentRate != null
+      if (aHas !== bHas) return aHas ? -1 : 1
+      if (aHas && bHas) return (b.alignmentRate ?? 0) - (a.alignmentRate ?? 0)
+      return Number(b.networkMoneyDeployed) - Number(a.networkMoneyDeployed)
+    })
+
+    return sorted.map((s) => ({
+      id: s.id,
+      industry: s.industry,
       label:
         WATCHLIST_INDUSTRY_LABELS[
           s.industry as keyof typeof WATCHLIST_INDUSTRY_LABELS
         ] ?? s.industry,
+      cycle: s.cycle,
+      countableVotes: s.countableVotes,
+      favorableVotes: s.favorableVotes,
+      alignmentRate: s.alignmentRate, // null = insufficient voting record
+      moneyDirect: Number(s.moneyDirect),
+      moneyBundled: Number(s.moneyBundled),
+      moneyIE: Number(s.moneyIE),
+      networkMoneyDeployed: Number(s.networkMoneyDeployed),
+      dollarPerFavorableVote:
+        s.dollarPerFavorableVote != null ? Number(s.dollarPerFavorableVote) : null,
       computedAt: s.computedAt.toISOString(),
     }))
   })

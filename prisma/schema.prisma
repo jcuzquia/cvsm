@@ -42,7 +42,20 @@ model Bill {
   introducedAt      DateTime?
   createdAt         DateTime  @default(now())
 
-  votes RepresentativeVote[]
+  votes   RepresentativeVote[]
+  stances BillIndustryStance[]
+}
+
+model BillIndustryStance {
+  id                Int    @id @default(autoincrement())
+  billId            String
+  watchlistIndustry String
+  stance            String
+  reason            String
+
+  bill Bill @relation(fields: [billId], references: [id])
+
+  @@unique([billId, watchlistIndustry])
 }
 
 model RepresentativeVote {
@@ -68,11 +81,12 @@ model FundingSource {
   amount           BigInt
   electionCycle    Int
   isWatchlist      Boolean  @default(false)
+  contributionType String   @default("direct")
   createdAt        DateTime @default(now())
 
   representative Representative @relation(fields: [representativeId], references: [id])
 
-  @@unique([representativeId, industryName, electionCycle])
+  @@unique([representativeId, industryName, electionCycle, contributionType])
 }
 
 model StockTrade {
@@ -98,6 +112,14 @@ model TickerSector {
   fetchedAt         DateTime @default(now())
 }
 
+// Resumable cursor for the roll-indexed Vote Corpus backfill.
+// key e.g. "house-rolls-2025"; cursor = last roll number successfully processed.
+model SyncState {
+  key       String   @id
+  cursor    Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
+
 model LlmSummary {
   id               Int      @id @default(autoincrement())
   representativeId Int      @unique
@@ -111,8 +133,21 @@ model FollowTheMoneyScore {
   id               Int      @id @default(autoincrement())
   representativeId Int
   industry         String
-  score            Float
   cycle            Int
+
+  // Directional alignment (within-rep signal). alignmentRate is null when the
+  // Member has fewer than the minimum countable votes for the industry.
+  countableVotes         Int    @default(0)
+  favorableVotes         Int    @default(0)
+  alignmentRate          Float?
+
+  // Network Money Deployed, weighted by cycle and itemized by stream.
+  moneyDirect            BigInt @default(0)
+  moneyBundled           BigInt @default(0)
+  moneyIE                BigInt @default(0)
+  networkMoneyDeployed   BigInt @default(0)
+  dollarPerFavorableVote BigInt?
+
   computedAt       DateTime @default(now())
 
   representative Representative @relation(fields: [representativeId], references: [id])

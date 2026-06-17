@@ -4,7 +4,7 @@ export const WATCHLIST_INDUSTRIES = [
   'oil-gas',
   'finance-banking',
   'tech',
-  'foreign-interest-pacs',
+  'pro-israel-pacs',
   'real-estate',
 ] as const
 
@@ -16,6 +16,6 @@ export const WATCHLIST_INDUSTRY_LABELS: Record<WatchlistIndustry, string> = {
   'oil-gas': 'Oil & Gas',
   'finance-banking': 'Finance & Banking',
   tech: 'Technology',
-  'foreign-interest-pacs': 'Foreign-Interest PACs',
+  'pro-israel-pacs': 'Pro-Israel PACs',
   'real-estate': 'Real Estate',
 }

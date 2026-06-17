@@ -1,13 +1,13 @@
 import { prisma } from '#/db'
 import type { WatchlistIndustry } from '#/lib/watchlist-industries'
 import { WATCHLIST_INDUSTRY_LABELS } from '#/lib/watchlist-industries'
+import { PRO_ISRAEL_PAC_COMMITTEE_IDS } from '#/lib/pro-israel-pacs'
 
 const BASE = 'https://api.open.fec.gov/v1'
 const STALENESS_MS = 7 * 24 * 60 * 60 * 1000 // 7 days
 
-// Keyword → watchlist industry mapping for employer name matching
-// Keywords match against both PAC contributor names and individual donor employer names.
-// PAC names follow patterns like "BOEING COMPANY PAC", "AMERICAN BANKERS ASSOCIATION PAC"
+// Keyword → watchlist industry mapping for employer name matching.
+// Does NOT include pro-israel-pacs — those are identified by committee ID list.
 const EMPLOYER_KEYWORDS: Array<{
   keywords: string[]
   industry: WatchlistIndustry
@@ -81,13 +81,6 @@ const EMPLOYER_KEYWORDS: Array<{
     ],
     industry: 'real-estate',
   },
-  {
-    keywords: [
-      'aipac', 'american israel', 'pro-israel', 'j street',
-      'american jewish', 'israel public affairs',
-    ],
-    industry: 'foreign-interest-pacs',
-  },
 ]
 
 function classifyEmployer(employer: string): WatchlistIndustry | null {
@@ -115,23 +108,23 @@ const STATE_ABBR: Record<string, string> = {
 async function getFecCandidateIdByName(
   name: string,
   state: string,
+  chamber: string,
 ): Promise<string | null> {
   const key = process.env.OPENFEC_API_KEY
   if (!key) throw new Error('OPENFEC_API_KEY is not set')
 
-  // "Nancy Pelosi" → "Pelosi"; "Pelosi, Nancy" → "Pelosi"
   const lastName = name.includes(',')
     ? name.split(',')[0].trim()
     : name.split(' ').pop() ?? name
 
-  // FEC requires 2-letter state code
   const stateCode = state.length === 2 ? state : (STATE_ABBR[state] ?? state)
+  const office = chamber === 'senate' ? 'S' : 'H'
 
   const params = new URLSearchParams({
     api_key: key,
     name: lastName,
     state: stateCode,
-    office: 'H',
+    office,
     per_page: '10',
   })
   const res = await fetch(`${BASE}/candidates/?${params}`)
@@ -139,7 +132,6 @@ async function getFecCandidateIdByName(
   const data = await res.json()
 
   const candidates: any[] = data.results ?? []
-  // Prefer most recently active candidate
   const sorted = candidates.sort(
     (a, b) =>
       Math.max(...(b.election_years ?? [0])) -
@@ -161,24 +153,23 @@ async function getFecCommitteeId(
   const data = await res.json()
   const committees: any[] = data.results ?? []
 
-  // Pick the H-type (House) committee with the most recent cycle
-  const houseCmtes = committees
-    .filter((c) => c.committee_type === 'H')
+  // Prefer the committee type matching the candidate's office (H or S),
+  // falling back to the first result.
+  const principal = committees
+    .filter((c) => c.committee_type === 'H' || c.committee_type === 'S')
     .sort((a, b) => Math.max(...(b.cycles ?? [0])) - Math.max(...(a.cycles ?? [0])))
 
-  return houseCmtes[0]?.committee_id ?? committees[0]?.committee_id ?? null
+  return principal[0]?.committee_id ?? committees[0]?.committee_id ?? null
 }
 
 async function fetchPacContributorTotals(
   committeeId: string,
   cycle: number,
-): Promise<Array<{ name: string; total: number }>> {
+): Promise<Array<{ name: string; total: number; contributorCommitteeId: string }>> {
   const key = process.env.OPENFEC_API_KEY
   if (!key) throw new Error('OPENFEC_API_KEY is not set')
 
-  // contributor_type=committee returns PAC-to-candidate transfers
-  // Paginate through all records (typically 200-1000 per cycle)
-  const totals = new Map<string, number>()
+  const totals = new Map<string, { total: number; committeeId: string }>()
   let lastIndex: string | null = null
   let lastAmount: number | null = null
   const MAX_PAGES = 15
@@ -207,7 +198,12 @@ async function fetchPacContributorTotals(
     for (const r of results) {
       const name: string = r.contributor_name ?? 'Unknown'
       const amount: number = r.contribution_receipt_amount ?? 0
-      totals.set(name, (totals.get(name) ?? 0) + amount)
+      const cid: string = r.contributor_committee_id ?? ''
+      const existing = totals.get(name)
+      totals.set(name, {
+        total: (existing?.total ?? 0) + amount,
+        committeeId: existing?.committeeId ?? cid,
+      })
     }
 
     const lastIdxs = data.pagination?.last_indexes
@@ -217,7 +213,102 @@ async function fetchPacContributorTotals(
     if (lastIndex === null) break
   }
 
-  return Array.from(totals.entries()).map(([name, total]) => ({ name, total }))
+  return Array.from(totals.entries()).map(([name, { total, committeeId: cid }]) => ({
+    name,
+    total,
+    contributorCommitteeId: cid,
+  }))
+}
+
+// Fetch contributions from the pro-Israel PAC network to a candidate committee,
+// split into two streams:
+//   - direct:  hard money the PAC itself gave (entity is a committee)
+//   - bundled: earmarked *individual* donations routed through the conduit PAC
+//              (AIPAC's PAC operates as a conduit — these are the bulk of the money)
+// Memo entries (memo_code 'X') are FEC double-counting markers and are excluded.
+// Rows are deduped by sub_id to guard against the same transaction appearing twice.
+// Queries each pro-Israel committee ID individually using contributor_committee_id
+// instead of paging through all PAC records (which can exceed 100k for big races).
+async function fetchProIsraelNetworkContributions(
+  committeeId: string,
+  cycle: number,
+): Promise<{ direct: number; bundled: number }> {
+  const key = process.env.OPENFEC_API_KEY
+  if (!key) throw new Error('OPENFEC_API_KEY is not set')
+
+  const seen = new Set<string>()
+  let direct = 0
+  let bundled = 0
+
+  const fetches = PRO_ISRAEL_PAC_COMMITTEE_IDS.map(async (proIsraelId) => {
+    const params = new URLSearchParams({
+      api_key: key,
+      committee_id: committeeId,
+      contributor_committee_id: proIsraelId,
+      two_year_transaction_period: String(cycle),
+      per_page: '100',
+    })
+    const res = await fetch(`${BASE}/schedules/schedule_a/?${params}`)
+    if (!res.ok) return [] as any[]
+    const data = await res.json()
+    return (data.results ?? []) as any[]
+  })
+
+  const pages = await Promise.all(fetches)
+  for (const rows of pages) {
+    for (const r of rows) {
+      // Skip memo entries — they restate money already counted on a parent row.
+      if (r.memo_code === 'X') continue
+      // Dedupe identical transactions (sub_id is FEC's unique transaction key).
+      const id = r.sub_id != null ? String(r.sub_id) : null
+      if (id) {
+        if (seen.has(id)) continue
+        seen.add(id)
+      }
+      const amount = r.contribution_receipt_amount ?? 0
+      // Individuals earmarked through the conduit = bundled; committees = direct.
+      const isIndividual =
+        r.entity_type === 'IND' ||
+        r.is_individual === true ||
+        r.contributor_type === 'individual'
+      if (isIndividual) bundled += amount
+      else direct += amount
+    }
+  }
+
+  return { direct, bundled }
+}
+
+// Fetch independent expenditures made on behalf of a candidate by pro-Israel
+// outside groups (primarily AIPAC's United Democracy Project, Schedule E).
+// Queries each pro-Israel committee individually to avoid scanning all IEs.
+async function fetchProIsraelIETotal(
+  fecCandidateId: string,
+  cycle: number,
+): Promise<number> {
+  const key = process.env.OPENFEC_API_KEY
+  if (!key) throw new Error('OPENFEC_API_KEY is not set')
+
+  const fetches = PRO_ISRAEL_PAC_COMMITTEE_IDS.map(async (proIsraelId) => {
+    const params = new URLSearchParams({
+      api_key: key,
+      candidate_id: fecCandidateId,
+      committee_id: proIsraelId,
+      cycle: String(cycle),
+      support_oppose_indicator: 'S',
+      per_page: '100',
+    })
+    const res = await fetch(`${BASE}/schedules/schedule_e/?${params}`)
+    if (!res.ok) return 0
+    const data = await res.json()
+    return (data.results ?? []).reduce(
+      (sum: number, r: any) => sum + (r.expenditure_amount ?? 0),
+      0,
+    )
+  })
+
+  const totals = await Promise.all(fetches)
+  return totals.reduce((a, b) => a + b, 0)
 }
 
 async function fetchCommitteeTotals(
@@ -240,13 +331,21 @@ async function fetchCommitteeTotals(
   }
 }
 
+const syncInProgress = new Set<number>()
+
+export function isSyncInProgress(representativeId: number): boolean {
+  return syncInProgress.has(representativeId)
+}
+
 export async function syncFundingForRepresentative(
   representativeId: number,
   fecCandidateId: string | null,
 ): Promise<void> {
+  if (syncInProgress.has(representativeId)) return
+
   const rep = await prisma.representative.findUnique({
     where: { id: representativeId },
-    select: { name: true, state: true, lastSyncedFinanceAt: true },
+    select: { name: true, state: true, chamber: true, lastSyncedFinanceAt: true },
   })
   if (!rep) return
 
@@ -256,10 +355,12 @@ export async function syncFundingForRepresentative(
 
   if (!isStale) return
 
-  // Resolve FEC candidate ID if Congress.gov didn't provide one
+  syncInProgress.add(representativeId)
+  try {
+
   let resolvedFecId = fecCandidateId
   if (!resolvedFecId) {
-    resolvedFecId = await getFecCandidateIdByName(rep.name, rep.state)
+    resolvedFecId = await getFecCandidateIdByName(rep.name, rep.state, rep.chamber)
     if (resolvedFecId) {
       await prisma.representative.update({
         where: { id: representativeId },
@@ -267,10 +368,18 @@ export async function syncFundingForRepresentative(
       })
     }
   }
+  // Don't stamp lastSyncedFinanceAt until we've confirmed candidate + committee
+  // exist — so transient API failures don't block retries for 7 days.
   if (!resolvedFecId) return
 
   const committeeId = await getFecCommitteeId(resolvedFecId)
   if (!committeeId) return
+
+  // Both lookups succeeded — stamp now to prevent re-triggering this sync.
+  await prisma.representative.update({
+    where: { id: representativeId },
+    data: { lastSyncedFinanceAt: new Date() },
+  })
 
   const currentYear = new Date().getFullYear()
   const cycles = [
@@ -281,26 +390,24 @@ export async function syncFundingForRepresentative(
   for (const cycle of cycles) {
     const pacContributors = await fetchPacContributorTotals(committeeId, cycle)
 
-    // Aggregate by watchlist industry using PAC contributor names
+    // Aggregate by watchlist industry using PAC contributor names (keyword matching)
     const industryTotals = new Map<WatchlistIndustry, number>()
     for (const { name, total } of pacContributors) {
-      const industry = classifyEmployer(name) // same keyword matching on PAC names
+      const industry = classifyEmployer(name)
       if (industry) {
         industryTotals.set(industry, (industryTotals.get(industry) ?? 0) + total)
       }
     }
 
-    // Also add PAC total as a combined entry for non-classified PAC money
-    const totals = await fetchCommitteeTotals(committeeId, cycle)
-
-    // Upsert industry funding sources
+    // Upsert keyword-matched industry funding sources
     for (const [industry, amount] of industryTotals) {
       await prisma.fundingSource.upsert({
         where: {
-          representativeId_industryName_electionCycle: {
+          representativeId_industryName_electionCycle_contributionType: {
             representativeId,
             industryName: WATCHLIST_INDUSTRY_LABELS[industry],
             electionCycle: cycle,
+            contributionType: 'direct',
           },
         },
         create: {
@@ -310,6 +417,7 @@ export async function syncFundingForRepresentative(
           amount: BigInt(Math.round(amount)),
           electionCycle: cycle,
           isWatchlist: true,
+          contributionType: 'direct',
         },
         update: {
           amount: BigInt(Math.round(amount)),
@@ -317,14 +425,75 @@ export async function syncFundingForRepresentative(
       })
     }
 
-    // Store overall PAC total as a funding source if significant
+    // Pro-Israel PACs: direct hard money + bundled/conduit individual money
+    // (Schedule A, identified by committee ID), deduped and split by entity type.
+    const proIsrael = await fetchProIsraelNetworkContributions(committeeId, cycle)
+    for (const [stream, amount] of [
+      ['direct', proIsrael.direct],
+      ['bundled', proIsrael.bundled],
+    ] as const) {
+      if (amount <= 0) continue
+      await prisma.fundingSource.upsert({
+        where: {
+          representativeId_industryName_electionCycle_contributionType: {
+            representativeId,
+            industryName: WATCHLIST_INDUSTRY_LABELS['pro-israel-pacs'],
+            electionCycle: cycle,
+            contributionType: stream,
+          },
+        },
+        create: {
+          representativeId,
+          industryName: WATCHLIST_INDUSTRY_LABELS['pro-israel-pacs'],
+          openSecretsCode: null,
+          amount: BigInt(Math.round(amount)),
+          electionCycle: cycle,
+          isWatchlist: true,
+          contributionType: stream,
+        },
+        update: {
+          amount: BigInt(Math.round(amount)),
+        },
+      })
+    }
+
+    // Pro-Israel PACs: independent expenditures (Schedule E, outside spending)
+    const proIsraelIE = await fetchProIsraelIETotal(resolvedFecId, cycle)
+    if (proIsraelIE > 0) {
+      await prisma.fundingSource.upsert({
+        where: {
+          representativeId_industryName_electionCycle_contributionType: {
+            representativeId,
+            industryName: WATCHLIST_INDUSTRY_LABELS['pro-israel-pacs'],
+            electionCycle: cycle,
+            contributionType: 'independent_expenditure',
+          },
+        },
+        create: {
+          representativeId,
+          industryName: WATCHLIST_INDUSTRY_LABELS['pro-israel-pacs'],
+          openSecretsCode: null,
+          amount: BigInt(Math.round(proIsraelIE)),
+          electionCycle: cycle,
+          isWatchlist: true,
+          contributionType: 'independent_expenditure',
+        },
+        update: {
+          amount: BigInt(Math.round(proIsraelIE)),
+        },
+      })
+    }
+
+    // Overall PAC total
+    const totals = await fetchCommitteeTotals(committeeId, cycle)
     if (totals.pacTotal > 0) {
       await prisma.fundingSource.upsert({
         where: {
-          representativeId_industryName_electionCycle: {
+          representativeId_industryName_electionCycle_contributionType: {
             representativeId,
             industryName: 'PAC Contributions (Total)',
             electionCycle: cycle,
+            contributionType: 'direct',
           },
         },
         create: {
@@ -334,6 +503,7 @@ export async function syncFundingForRepresentative(
           amount: BigInt(Math.round(totals.pacTotal)),
           electionCycle: cycle,
           isWatchlist: false,
+          contributionType: 'direct',
         },
         update: {
           amount: BigInt(Math.round(totals.pacTotal)),
@@ -342,8 +512,7 @@ export async function syncFundingForRepresentative(
     }
   }
 
-  await prisma.representative.update({
-    where: { id: representativeId },
-    data: { lastSyncedFinanceAt: new Date() },
-  })
+  } finally {
+    syncInProgress.delete(representativeId)
+  }
 }
