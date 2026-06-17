@@ -12,8 +12,13 @@ import { seedAllMembers } from '#/server/congress/member-lookup'
 import { buildHouseCorpus, buildSenateCorpus } from '#/server/congress/corpus-sync'
 import { computeScoresForRepresentative } from '#/server/scoring/follow-the-money'
 
-const args = new Set(process.argv.slice(2))
+const argv = process.argv.slice(2)
+const args = new Set(argv)
 const log = (msg: string) => console.log(`[corpus] ${msg}`)
+
+// --senate-max=N throttles the per-senator GovTrack backfill depth.
+const senateMaxArg = argv.find((a) => a.startsWith('--senate-max='))
+const senateMax = senateMaxArg ? parseInt(senateMaxArg.split('=')[1], 10) : undefined
 
 async function main() {
   const houseOnly = args.has('--house')
@@ -34,8 +39,8 @@ async function main() {
   }
 
   if (doSenate) {
-    log('Building Senate corpus (GovTrack per-member)…')
-    const r = await buildSenateCorpus({ log })
+    log(`Building Senate corpus (GovTrack per-member${senateMax ? `, max ${senateMax} bill votes` : ''})…`)
+    const r = await buildSenateCorpus({ log, maxBillVotes: senateMax })
     log(`Senate done — senators synced: ${r.senatorsSynced}`)
   }
 

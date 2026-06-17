@@ -2,94 +2,16 @@ import { prisma } from '#/db'
 import type { WatchlistIndustry } from '#/lib/watchlist-industries'
 import { WATCHLIST_INDUSTRY_LABELS } from '#/lib/watchlist-industries'
 import { PRO_ISRAEL_PAC_COMMITTEE_IDS } from '#/lib/pro-israel-pacs'
+import { COMMITTEE_ID_TO_INDUSTRY } from '#/lib/industry-pacs'
 
 const BASE = 'https://api.open.fec.gov/v1'
 const STALENESS_MS = 7 * 24 * 60 * 60 * 1000 // 7 days
 
-// Keyword → watchlist industry mapping for employer name matching.
-// Does NOT include pro-israel-pacs — those are identified by committee ID list.
-const EMPLOYER_KEYWORDS: Array<{
-  keywords: string[]
-  industry: WatchlistIndustry
-}> = [
-  {
-    keywords: [
-      'lockheed', 'raytheon', 'boeing', 'northrop', 'general dynamics',
-      'l3 technologies', 'leidos', 'bae systems', 'huntington ingalls', 'textron',
-      'defense', 'aerospace', 'military', 'army', 'navy', 'air force',
-      'general atomics', 'harris corporation', 'saic', 'booz allen',
-      'national defense', 'armed forces',
-    ],
-    industry: 'defense',
-  },
-  {
-    keywords: [
-      'pfizer', 'merck', 'abbvie', 'eli lilly', 'bristol-myers', 'amgen',
-      'gilead', 'astrazeneca', 'novartis', 'genentech', 'biogen',
-      'regeneron', 'moderna', 'pharmaceutical', 'biotech', 'pharma',
-      'drug', 'humana', 'unitedhealth', 'united health', 'cigna', 'aetna',
-      'anthem', 'cvs', 'walgreen', 'health care', 'healthcare', 'hospital',
-      'medical', 'clinic', 'nurse', 'physician', 'american health',
-      'health insurance', 'managed care',
-    ],
-    industry: 'pharma',
-  },
-  {
-    keywords: [
-      'exxon', 'chevron', 'conocophillips', 'shell', 'halliburton',
-      'pioneer natural', 'devon energy', 'marathon oil', 'valero',
-      'phillips 66', 'petroleum', 'oil', 'natural gas', 'lng',
-      'energy transfer', 'kinder morgan', 'pipeline', 'refin',
-      'koch', 'american petroleum', 'american gas', 'western energy',
-      'electric cooperative', 'electric cooperat', 'coal', 'mining',
-      'cms energy', 'dominion energy', 'duke energy', 'southern company',
-    ],
-    industry: 'oil-gas',
-  },
-  {
-    keywords: [
-      'goldman sachs', 'jp morgan', 'jpmorgan', 'morgan stanley',
-      'bank of america', 'wells fargo', 'citigroup', 'citibank',
-      'blackstone', 'blackrock', 'vanguard', 'fidelity', 'charles schwab',
-      'american express', 'visa', 'mastercard', 'paypal', 'capital one',
-      'bank', 'financial', 'investment company', 'securities',
-      'insurance', 'insured retirement', 'mutual life', 'annuity',
-      'asset management', 'credit union', 'american bankers',
-      'national association of insurance', 'investment company institute',
-    ],
-    industry: 'finance-banking',
-  },
-  {
-    keywords: [
-      'google', 'alphabet', 'microsoft', 'apple', 'meta', 'amazon',
-      'nvidia', 'intel', 'qualcomm', 'salesforce', 'oracle', 'ibm',
-      'cisco', 'linkedin', 'uber', 'lyft', 'airbnb',
-      'software', 'technology', 'tech', 'computer', 'semiconductor',
-      'at&t', 'verizon', 'comcast', 'charter communications', 'tmobile',
-      'telecom', 'telecommunications', 'nbcuniversal', 'broadcaster',
-      'internet', 'wireless',
-    ],
-    industry: 'tech',
-  },
-  {
-    keywords: [
-      'real estate', 'realtors', 'realty', 'reit', 'property',
-      'coldwell', 're/max', 'keller williams', 'cushman', 'cbre', 'jll',
-      'homebuilder', 'lennar', 'pulte', 'dr horton', 'toll brothers',
-      'national association of realtors', 'mortgage bankers',
-      'apartment', 'housing', 'national realty',
-    ],
-    industry: 'real-estate',
-  },
-]
-
-function classifyEmployer(employer: string): WatchlistIndustry | null {
-  const lower = employer.toLowerCase()
-  for (const { keywords, industry } of EMPLOYER_KEYWORDS) {
-    if (keywords.some((kw) => lower.includes(kw))) return industry
-  }
-  return null
-}
+// Industry classification of PAC contributions is done by exact committee-ID
+// matching against the curated allowlists in `#/lib/industry-pacs` (and
+// `#/lib/pro-israel-pacs`), not by employer-name keywords. See ADR 0005 — the
+// keyword matcher was retired because it produced false positives (e.g. a
+// campaign's own bank counted as finance-industry money).
 
 const STATE_ABBR: Record<string, string> = {
   Alabama: 'AL', Alaska: 'AK', Arizona: 'AZ', Arkansas: 'AR', California: 'CA',
@@ -196,9 +118,13 @@ async function fetchPacContributorTotals(
     if (results.length === 0) break
 
     for (const r of results) {
+      // Skip memo entries — they restate money already counted on a parent row.
+      if (r.memo_code === 'X') continue
       const name: string = r.contributor_name ?? 'Unknown'
       const amount: number = r.contribution_receipt_amount ?? 0
-      const cid: string = r.contributor_committee_id ?? ''
+      // The donor committee's FEC ID is in `contributor_id` for committee
+      // contributions; `contributor_committee_id` comes back null here.
+      const cid: string = r.contributor_id ?? ''
       const existing = totals.get(name)
       totals.set(name, {
         total: (existing?.total ?? 0) + amount,
@@ -390,16 +316,18 @@ export async function syncFundingForRepresentative(
   for (const cycle of cycles) {
     const pacContributors = await fetchPacContributorTotals(committeeId, cycle)
 
-    // Aggregate by watchlist industry using PAC contributor names (keyword matching)
+    // Aggregate by watchlist industry using exact PAC committee-ID matching
+    // (curated allowlists). This replaces brittle employer-name keyword matching,
+    // which mis-classified e.g. a campaign's own bank as finance-industry money.
     const industryTotals = new Map<WatchlistIndustry, number>()
-    for (const { name, total } of pacContributors) {
-      const industry = classifyEmployer(name)
+    for (const { total, contributorCommitteeId } of pacContributors) {
+      const industry = COMMITTEE_ID_TO_INDUSTRY[contributorCommitteeId]
       if (industry) {
         industryTotals.set(industry, (industryTotals.get(industry) ?? 0) + total)
       }
     }
 
-    // Upsert keyword-matched industry funding sources
+    // Upsert industry PAC funding sources
     for (const [industry, amount] of industryTotals) {
       await prisma.fundingSource.upsert({
         where: {
