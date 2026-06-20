@@ -106,8 +106,8 @@ function VoteDrillDown({ bioguideId, industry }: { bioguideId: string; industry:
             <tr className="border-b border-(--line) bg-(--chip-bg)">
               <th className="px-3 py-2 text-left font-medium text-(--sea-ink-soft)">Bill</th>
               <th className="px-3 py-2 text-right font-medium text-(--sea-ink-soft)">Date</th>
-              <th className="px-3 py-2 text-right font-medium text-(--sea-ink-soft)">Vote</th>
-              <th className="px-3 py-2 text-right font-medium text-(--sea-ink-soft)">Alignment</th>
+              <th className="whitespace-nowrap px-3 py-2 text-right font-medium text-(--sea-ink-soft)">Vote</th>
+              <th className="whitespace-nowrap px-3 py-2 text-right font-medium text-(--sea-ink-soft)">Favorability</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-(--line)">
@@ -136,10 +136,10 @@ function VoteDrillDown({ bioguideId, industry }: { bioguideId: string; industry:
                     year: 'numeric',
                   })}
                 </td>
-                <td className="px-3 py-2 text-right">
+                <td className="whitespace-nowrap px-3 py-2 text-right">
                   <VoteBadge vote={v.voteCast} />
                 </td>
-                <td className="px-3 py-2 text-right">
+                <td className="whitespace-nowrap px-3 py-2 text-right">
                   <FavorableBadge value={v.favorable} />
                 </td>
               </tr>

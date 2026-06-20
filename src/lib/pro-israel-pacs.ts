@@ -1,49 +1,42 @@
 /**
- * Static list of FEC committee IDs for AIPAC and its affiliated PAC network.
+ * Static list of FEC committee IDs for the major pro-Israel PACs.
  *
- * Sources:
- *   - FEC.gov committee search: https://www.fec.gov/data/committees/
- *   - TrackAIPAC methodology (trackaipac.com)
- *   - OpenSecrets pro-Israel PAC profiles
+ * Every ID below was resolved and verified against the live OpenFEC committee
+ * API (name + committee_type). This list was rebuilt from scratch (see ADR 0005)
+ * after the previous version was found to be almost entirely fabricated — its
+ * "AIPAC-affiliated local PAC" entries were random committee IDs (the DCCC, the
+ * DNC, candidate committees, a cement company PAC) with invented comments, and
+ * it was missing AIPAC's actual PAC entirely.
  *
- * To add a new committee: search FEC.gov for the committee name, confirm the
- * organization is AIPAC-affiliated via press coverage or FEC filings, then add
- * the committee_id here with the canonical committee name as a comment.
+ * Scope: the modern (post-2021) pro-Israel PAC core, which is where the money
+ * now flows. AIPAC's pre-2021 "stealth" local-PAC network (Desert Caucus, etc.)
+ * is omitted — those committees are largely defunct.
  *
- * AIPAC's United Democracy Project (super PAC) files independent expenditures
- * on Schedule E — those are fetched separately via fetchProIsraelIEs().
+ * Money is attributed by matching a contribution's `contributor_id` against this
+ * list (AIPAC's PAC is a conduit, so earmarked donations carry its ID). The FEC
+ * `contributor_committee_id` *filter* is silently ignored by the API and must
+ * not be used. United Democracy Project files independent expenditures on
+ * Schedule E (fetched separately).
+ *
+ * To add a committee: search FEC.gov, confirm the name + PAC committee_type
+ * (Q/N/O/W), and add the verified committee_id with its canonical name.
  */
 
 export const PRO_ISRAEL_PAC_COMMITTEE_IDS: string[] = [
-  // ── AIPAC core ────────────────────────────────────────────────────────────
-  'C00000935', // AMERICAN ISRAEL PUBLIC AFFAIRS COMMITTEE PAC (main PAC)
+  // ── AIPAC ─────────────────────────────────────────────────────────────────
+  'C00797670', // AMERICAN ISRAEL PUBLIC AFFAIRS COMMITTEE PAC (AIPAC PAC — conduit)
   'C00799031', // UNITED DEMOCRACY PROJECT (AIPAC super PAC — Schedule E IEs)
 
-  // ── AIPAC-affiliated local/regional PACs ──────────────────────────────────
-  // These PACs were identified as coordinated with AIPAC via FEC filings and
-  // investigative reporting. They use non-identifying names by design.
-  'C00010603', // NATIONAL PAC
-  'C00235929', // DESERT CAUCUS
-  'C00236463', // HUDSON VALLEY PAC
-  'C00224766', // HEARTLAND PAC
-  'C00236349', // MIDWEST REGIONAL PAC
-  'C00224188', // GARDEN STATE PAC
-  'C00224196', // BAY STATE PAC
-  'C00224204', // LONE STAR FUND
-  'C00224212', // CITIZENS CONCERNED FOR THE NATIONAL INTEREST
-  'C00224220', // JOINT ACTION COMMITTEE FOR POLITICAL AFFAIRS
-  'C00224238', // WOMEN'S ALLIANCE FOR ISRAEL AND DEMOCRACY
-  'C00224246', // INDIANA ASSOCIATION OF POLITICAL ACTION COMMITTEE
-  'C00224253', // CITIZENS ORGANIZED PAC
-  'C00224261', // COMMITTEE FOR A RESPONSIBLE CONGRESS
-  'C00224279', // SAN FRANCISCANS FOR GOOD GOVERNMENT
-  'C00224287', // PACIFIC PAC
-  'C00224295', // MULTI-ISSUE PAC
-  'C00224303', // SUNBELT PAC
-  'C00224311', // NEW ENGLAND AMERICANS FOR POLITICAL ACTION
-  'C00272302', // AMERICANS FOR GOOD GOVERNMENT
-  'C00351171', // TO PROTECT OUR HERITAGE PAC
-  'C00396275', // AMERICA'S VOICE PAC
+  // ── Other major pro-Israel PACs ───────────────────────────────────────────
+  'C00710848', // DMFI PAC (Democratic Majority for Israel)
+  'C00699470', // PRO-ISRAEL AMERICA PAC
+  'C00740936', // PRO-ISRAEL AMERICA ACTION FUND
+  'C00247403', // NORPAC
+  'C00345132', // REPUBLICAN JEWISH COALITION PAC (RJC-PAC)
+  'C00139659', // JOINT ACTION COMMITTEE FOR POLITICAL AFFAIRS (JACPAC)
+  'C00135541', // TO PROTECT OUR HERITAGE PAC
+  'C00127811', // U.S. ISRAEL PAC (USI PAC)
+  'C00815753', // J STREET ACTION FUND (liberal pro-Israel; distinct from AIPAC)
 ]
 
 /**

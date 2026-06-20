@@ -105,9 +105,9 @@ export const INDUSTRY_PAC_COMMITTEE_IDS: Partial<Record<WatchlistIndustry, strin
 }
 
 // Reverse lookup: committee_id → industry, for classifying a contribution.
-export const COMMITTEE_ID_TO_INDUSTRY: Record<string, WatchlistIndustry> = Object.entries(
+export const COMMITTEE_ID_TO_INDUSTRY = Object.entries(
   INDUSTRY_PAC_COMMITTEE_IDS,
-).reduce((acc, [industry, ids]) => {
-  for (const id of ids ?? []) acc[id] = industry as WatchlistIndustry
+).reduce<Record<string, WatchlistIndustry | undefined>>((acc, [industry, ids]) => {
+  for (const id of ids) acc[id] = industry as WatchlistIndustry
   return acc
-}, {} as Record<string, WatchlistIndustry>)
+}, {})

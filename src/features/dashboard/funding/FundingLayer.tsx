@@ -88,9 +88,28 @@ export default function FundingLayer({ bioguideId }: { bioguideId: string }) {
   }
 
   const current = data.sources.filter((s) => s.electionCycle === data.currentCycle)
-  const directSources = current
-    .filter((s) => s.contributionType === 'direct')
+
+  // Direct PAC checks and bundled/conduit earmarks (e.g. AIPAC) are both money
+  // the campaign received — combine them per industry into one contributions
+  // figure. (Independent expenditures are outside spending, shown separately.)
+  const contribByIndustry = new Map<string, { amount: number; isWatchlist: boolean }>()
+  for (const s of current) {
+    if (s.contributionType === 'independent_expenditure') continue
+    const e = contribByIndustry.get(s.industryName) ?? { amount: 0, isWatchlist: false }
+    e.amount += Number(s.amount)
+    e.isWatchlist = e.isWatchlist || s.isWatchlist
+    contribByIndustry.set(s.industryName, e)
+  }
+  const directSources = [...contribByIndustry.entries()]
+    .map(([industryName, v]) => ({
+      id: industryName,
+      industryName,
+      amount: String(v.amount),
+      isWatchlist: v.isWatchlist,
+    }))
+    .sort((a, b) => Number(b.amount) - Number(a.amount))
     .slice(0, 10)
+
   const ieSources = current.filter((s) => s.contributionType === 'independent_expenditure')
 
   return (
