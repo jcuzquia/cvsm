@@ -326,6 +326,7 @@ export type RepresentativeWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Representative"> | Date | string
   votes?: Prisma.RepresentativeVoteListRelationFilter
   fundingSources?: Prisma.FundingSourceListRelationFilter
+  fundingContributors?: Prisma.FundingContributorListRelationFilter
   stockTrades?: Prisma.StockTradeListRelationFilter
   llmSummary?: Prisma.XOR<Prisma.LlmSummaryNullableScalarRelationFilter, Prisma.LlmSummaryWhereInput> | null
   followTheMoneyScores?: Prisma.FollowTheMoneyScoreListRelationFilter
@@ -351,6 +352,7 @@ export type RepresentativeOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   votes?: Prisma.RepresentativeVoteOrderByRelationAggregateInput
   fundingSources?: Prisma.FundingSourceOrderByRelationAggregateInput
+  fundingContributors?: Prisma.FundingContributorOrderByRelationAggregateInput
   stockTrades?: Prisma.StockTradeOrderByRelationAggregateInput
   llmSummary?: Prisma.LlmSummaryOrderByWithRelationInput
   followTheMoneyScores?: Prisma.FollowTheMoneyScoreOrderByRelationAggregateInput
@@ -379,6 +381,7 @@ export type RepresentativeWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"Representative"> | Date | string
   votes?: Prisma.RepresentativeVoteListRelationFilter
   fundingSources?: Prisma.FundingSourceListRelationFilter
+  fundingContributors?: Prisma.FundingContributorListRelationFilter
   stockTrades?: Prisma.StockTradeListRelationFilter
   llmSummary?: Prisma.XOR<Prisma.LlmSummaryNullableScalarRelationFilter, Prisma.LlmSummaryWhereInput> | null
   followTheMoneyScores?: Prisma.FollowTheMoneyScoreListRelationFilter
@@ -451,6 +454,7 @@ export type RepresentativeCreateInput = {
   updatedAt?: Date | string
   votes?: Prisma.RepresentativeVoteCreateNestedManyWithoutRepresentativeInput
   fundingSources?: Prisma.FundingSourceCreateNestedManyWithoutRepresentativeInput
+  fundingContributors?: Prisma.FundingContributorCreateNestedManyWithoutRepresentativeInput
   stockTrades?: Prisma.StockTradeCreateNestedManyWithoutRepresentativeInput
   llmSummary?: Prisma.LlmSummaryCreateNestedOneWithoutRepresentativeInput
   followTheMoneyScores?: Prisma.FollowTheMoneyScoreCreateNestedManyWithoutRepresentativeInput
@@ -476,6 +480,7 @@ export type RepresentativeUncheckedCreateInput = {
   updatedAt?: Date | string
   votes?: Prisma.RepresentativeVoteUncheckedCreateNestedManyWithoutRepresentativeInput
   fundingSources?: Prisma.FundingSourceUncheckedCreateNestedManyWithoutRepresentativeInput
+  fundingContributors?: Prisma.FundingContributorUncheckedCreateNestedManyWithoutRepresentativeInput
   stockTrades?: Prisma.StockTradeUncheckedCreateNestedManyWithoutRepresentativeInput
   llmSummary?: Prisma.LlmSummaryUncheckedCreateNestedOneWithoutRepresentativeInput
   followTheMoneyScores?: Prisma.FollowTheMoneyScoreUncheckedCreateNestedManyWithoutRepresentativeInput
@@ -500,6 +505,7 @@ export type RepresentativeUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   votes?: Prisma.RepresentativeVoteUpdateManyWithoutRepresentativeNestedInput
   fundingSources?: Prisma.FundingSourceUpdateManyWithoutRepresentativeNestedInput
+  fundingContributors?: Prisma.FundingContributorUpdateManyWithoutRepresentativeNestedInput
   stockTrades?: Prisma.StockTradeUpdateManyWithoutRepresentativeNestedInput
   llmSummary?: Prisma.LlmSummaryUpdateOneWithoutRepresentativeNestedInput
   followTheMoneyScores?: Prisma.FollowTheMoneyScoreUpdateManyWithoutRepresentativeNestedInput
@@ -525,6 +531,7 @@ export type RepresentativeUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   votes?: Prisma.RepresentativeVoteUncheckedUpdateManyWithoutRepresentativeNestedInput
   fundingSources?: Prisma.FundingSourceUncheckedUpdateManyWithoutRepresentativeNestedInput
+  fundingContributors?: Prisma.FundingContributorUncheckedUpdateManyWithoutRepresentativeNestedInput
   stockTrades?: Prisma.StockTradeUncheckedUpdateManyWithoutRepresentativeNestedInput
   llmSummary?: Prisma.LlmSummaryUncheckedUpdateOneWithoutRepresentativeNestedInput
   followTheMoneyScores?: Prisma.FollowTheMoneyScoreUncheckedUpdateManyWithoutRepresentativeNestedInput
@@ -728,6 +735,20 @@ export type RepresentativeUpdateOneRequiredWithoutFundingSourcesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.RepresentativeUpdateToOneWithWhereWithoutFundingSourcesInput, Prisma.RepresentativeUpdateWithoutFundingSourcesInput>, Prisma.RepresentativeUncheckedUpdateWithoutFundingSourcesInput>
 }
 
+export type RepresentativeCreateNestedOneWithoutFundingContributorsInput = {
+  create?: Prisma.XOR<Prisma.RepresentativeCreateWithoutFundingContributorsInput, Prisma.RepresentativeUncheckedCreateWithoutFundingContributorsInput>
+  connectOrCreate?: Prisma.RepresentativeCreateOrConnectWithoutFundingContributorsInput
+  connect?: Prisma.RepresentativeWhereUniqueInput
+}
+
+export type RepresentativeUpdateOneRequiredWithoutFundingContributorsNestedInput = {
+  create?: Prisma.XOR<Prisma.RepresentativeCreateWithoutFundingContributorsInput, Prisma.RepresentativeUncheckedCreateWithoutFundingContributorsInput>
+  connectOrCreate?: Prisma.RepresentativeCreateOrConnectWithoutFundingContributorsInput
+  upsert?: Prisma.RepresentativeUpsertWithoutFundingContributorsInput
+  connect?: Prisma.RepresentativeWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.RepresentativeUpdateToOneWithWhereWithoutFundingContributorsInput, Prisma.RepresentativeUpdateWithoutFundingContributorsInput>, Prisma.RepresentativeUncheckedUpdateWithoutFundingContributorsInput>
+}
+
 export type RepresentativeCreateNestedOneWithoutStockTradesInput = {
   create?: Prisma.XOR<Prisma.RepresentativeCreateWithoutStockTradesInput, Prisma.RepresentativeUncheckedCreateWithoutStockTradesInput>
   connectOrCreate?: Prisma.RepresentativeCreateOrConnectWithoutStockTradesInput
@@ -788,6 +809,7 @@ export type RepresentativeCreateWithoutVotesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   fundingSources?: Prisma.FundingSourceCreateNestedManyWithoutRepresentativeInput
+  fundingContributors?: Prisma.FundingContributorCreateNestedManyWithoutRepresentativeInput
   stockTrades?: Prisma.StockTradeCreateNestedManyWithoutRepresentativeInput
   llmSummary?: Prisma.LlmSummaryCreateNestedOneWithoutRepresentativeInput
   followTheMoneyScores?: Prisma.FollowTheMoneyScoreCreateNestedManyWithoutRepresentativeInput
@@ -812,6 +834,7 @@ export type RepresentativeUncheckedCreateWithoutVotesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   fundingSources?: Prisma.FundingSourceUncheckedCreateNestedManyWithoutRepresentativeInput
+  fundingContributors?: Prisma.FundingContributorUncheckedCreateNestedManyWithoutRepresentativeInput
   stockTrades?: Prisma.StockTradeUncheckedCreateNestedManyWithoutRepresentativeInput
   llmSummary?: Prisma.LlmSummaryUncheckedCreateNestedOneWithoutRepresentativeInput
   followTheMoneyScores?: Prisma.FollowTheMoneyScoreUncheckedCreateNestedManyWithoutRepresentativeInput
@@ -851,6 +874,7 @@ export type RepresentativeUpdateWithoutVotesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fundingSources?: Prisma.FundingSourceUpdateManyWithoutRepresentativeNestedInput
+  fundingContributors?: Prisma.FundingContributorUpdateManyWithoutRepresentativeNestedInput
   stockTrades?: Prisma.StockTradeUpdateManyWithoutRepresentativeNestedInput
   llmSummary?: Prisma.LlmSummaryUpdateOneWithoutRepresentativeNestedInput
   followTheMoneyScores?: Prisma.FollowTheMoneyScoreUpdateManyWithoutRepresentativeNestedInput
@@ -875,6 +899,7 @@ export type RepresentativeUncheckedUpdateWithoutVotesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fundingSources?: Prisma.FundingSourceUncheckedUpdateManyWithoutRepresentativeNestedInput
+  fundingContributors?: Prisma.FundingContributorUncheckedUpdateManyWithoutRepresentativeNestedInput
   stockTrades?: Prisma.StockTradeUncheckedUpdateManyWithoutRepresentativeNestedInput
   llmSummary?: Prisma.LlmSummaryUncheckedUpdateOneWithoutRepresentativeNestedInput
   followTheMoneyScores?: Prisma.FollowTheMoneyScoreUncheckedUpdateManyWithoutRepresentativeNestedInput
@@ -898,6 +923,7 @@ export type RepresentativeCreateWithoutFundingSourcesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   votes?: Prisma.RepresentativeVoteCreateNestedManyWithoutRepresentativeInput
+  fundingContributors?: Prisma.FundingContributorCreateNestedManyWithoutRepresentativeInput
   stockTrades?: Prisma.StockTradeCreateNestedManyWithoutRepresentativeInput
   llmSummary?: Prisma.LlmSummaryCreateNestedOneWithoutRepresentativeInput
   followTheMoneyScores?: Prisma.FollowTheMoneyScoreCreateNestedManyWithoutRepresentativeInput
@@ -922,6 +948,7 @@ export type RepresentativeUncheckedCreateWithoutFundingSourcesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   votes?: Prisma.RepresentativeVoteUncheckedCreateNestedManyWithoutRepresentativeInput
+  fundingContributors?: Prisma.FundingContributorUncheckedCreateNestedManyWithoutRepresentativeInput
   stockTrades?: Prisma.StockTradeUncheckedCreateNestedManyWithoutRepresentativeInput
   llmSummary?: Prisma.LlmSummaryUncheckedCreateNestedOneWithoutRepresentativeInput
   followTheMoneyScores?: Prisma.FollowTheMoneyScoreUncheckedCreateNestedManyWithoutRepresentativeInput
@@ -961,6 +988,7 @@ export type RepresentativeUpdateWithoutFundingSourcesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   votes?: Prisma.RepresentativeVoteUpdateManyWithoutRepresentativeNestedInput
+  fundingContributors?: Prisma.FundingContributorUpdateManyWithoutRepresentativeNestedInput
   stockTrades?: Prisma.StockTradeUpdateManyWithoutRepresentativeNestedInput
   llmSummary?: Prisma.LlmSummaryUpdateOneWithoutRepresentativeNestedInput
   followTheMoneyScores?: Prisma.FollowTheMoneyScoreUpdateManyWithoutRepresentativeNestedInput
@@ -985,6 +1013,121 @@ export type RepresentativeUncheckedUpdateWithoutFundingSourcesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   votes?: Prisma.RepresentativeVoteUncheckedUpdateManyWithoutRepresentativeNestedInput
+  fundingContributors?: Prisma.FundingContributorUncheckedUpdateManyWithoutRepresentativeNestedInput
+  stockTrades?: Prisma.StockTradeUncheckedUpdateManyWithoutRepresentativeNestedInput
+  llmSummary?: Prisma.LlmSummaryUncheckedUpdateOneWithoutRepresentativeNestedInput
+  followTheMoneyScores?: Prisma.FollowTheMoneyScoreUncheckedUpdateManyWithoutRepresentativeNestedInput
+}
+
+export type RepresentativeCreateWithoutFundingContributorsInput = {
+  bioguideId: string
+  fecCandidateId?: string | null
+  name: string
+  state: string
+  district: number
+  chamber?: string
+  party: string
+  startYear: number
+  prominenceRank?: number | null
+  imageUrl?: string | null
+  websiteUrl?: string | null
+  lastSyncedVotesAt?: Date | string | null
+  lastSyncedTradesAt?: Date | string | null
+  lastSyncedFinanceAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  votes?: Prisma.RepresentativeVoteCreateNestedManyWithoutRepresentativeInput
+  fundingSources?: Prisma.FundingSourceCreateNestedManyWithoutRepresentativeInput
+  stockTrades?: Prisma.StockTradeCreateNestedManyWithoutRepresentativeInput
+  llmSummary?: Prisma.LlmSummaryCreateNestedOneWithoutRepresentativeInput
+  followTheMoneyScores?: Prisma.FollowTheMoneyScoreCreateNestedManyWithoutRepresentativeInput
+}
+
+export type RepresentativeUncheckedCreateWithoutFundingContributorsInput = {
+  id?: number
+  bioguideId: string
+  fecCandidateId?: string | null
+  name: string
+  state: string
+  district: number
+  chamber?: string
+  party: string
+  startYear: number
+  prominenceRank?: number | null
+  imageUrl?: string | null
+  websiteUrl?: string | null
+  lastSyncedVotesAt?: Date | string | null
+  lastSyncedTradesAt?: Date | string | null
+  lastSyncedFinanceAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  votes?: Prisma.RepresentativeVoteUncheckedCreateNestedManyWithoutRepresentativeInput
+  fundingSources?: Prisma.FundingSourceUncheckedCreateNestedManyWithoutRepresentativeInput
+  stockTrades?: Prisma.StockTradeUncheckedCreateNestedManyWithoutRepresentativeInput
+  llmSummary?: Prisma.LlmSummaryUncheckedCreateNestedOneWithoutRepresentativeInput
+  followTheMoneyScores?: Prisma.FollowTheMoneyScoreUncheckedCreateNestedManyWithoutRepresentativeInput
+}
+
+export type RepresentativeCreateOrConnectWithoutFundingContributorsInput = {
+  where: Prisma.RepresentativeWhereUniqueInput
+  create: Prisma.XOR<Prisma.RepresentativeCreateWithoutFundingContributorsInput, Prisma.RepresentativeUncheckedCreateWithoutFundingContributorsInput>
+}
+
+export type RepresentativeUpsertWithoutFundingContributorsInput = {
+  update: Prisma.XOR<Prisma.RepresentativeUpdateWithoutFundingContributorsInput, Prisma.RepresentativeUncheckedUpdateWithoutFundingContributorsInput>
+  create: Prisma.XOR<Prisma.RepresentativeCreateWithoutFundingContributorsInput, Prisma.RepresentativeUncheckedCreateWithoutFundingContributorsInput>
+  where?: Prisma.RepresentativeWhereInput
+}
+
+export type RepresentativeUpdateToOneWithWhereWithoutFundingContributorsInput = {
+  where?: Prisma.RepresentativeWhereInput
+  data: Prisma.XOR<Prisma.RepresentativeUpdateWithoutFundingContributorsInput, Prisma.RepresentativeUncheckedUpdateWithoutFundingContributorsInput>
+}
+
+export type RepresentativeUpdateWithoutFundingContributorsInput = {
+  bioguideId?: Prisma.StringFieldUpdateOperationsInput | string
+  fecCandidateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  state?: Prisma.StringFieldUpdateOperationsInput | string
+  district?: Prisma.IntFieldUpdateOperationsInput | number
+  chamber?: Prisma.StringFieldUpdateOperationsInput | string
+  party?: Prisma.StringFieldUpdateOperationsInput | string
+  startYear?: Prisma.IntFieldUpdateOperationsInput | number
+  prominenceRank?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSyncedVotesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSyncedTradesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSyncedFinanceAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  votes?: Prisma.RepresentativeVoteUpdateManyWithoutRepresentativeNestedInput
+  fundingSources?: Prisma.FundingSourceUpdateManyWithoutRepresentativeNestedInput
+  stockTrades?: Prisma.StockTradeUpdateManyWithoutRepresentativeNestedInput
+  llmSummary?: Prisma.LlmSummaryUpdateOneWithoutRepresentativeNestedInput
+  followTheMoneyScores?: Prisma.FollowTheMoneyScoreUpdateManyWithoutRepresentativeNestedInput
+}
+
+export type RepresentativeUncheckedUpdateWithoutFundingContributorsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  bioguideId?: Prisma.StringFieldUpdateOperationsInput | string
+  fecCandidateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  state?: Prisma.StringFieldUpdateOperationsInput | string
+  district?: Prisma.IntFieldUpdateOperationsInput | number
+  chamber?: Prisma.StringFieldUpdateOperationsInput | string
+  party?: Prisma.StringFieldUpdateOperationsInput | string
+  startYear?: Prisma.IntFieldUpdateOperationsInput | number
+  prominenceRank?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSyncedVotesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSyncedTradesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSyncedFinanceAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  votes?: Prisma.RepresentativeVoteUncheckedUpdateManyWithoutRepresentativeNestedInput
+  fundingSources?: Prisma.FundingSourceUncheckedUpdateManyWithoutRepresentativeNestedInput
   stockTrades?: Prisma.StockTradeUncheckedUpdateManyWithoutRepresentativeNestedInput
   llmSummary?: Prisma.LlmSummaryUncheckedUpdateOneWithoutRepresentativeNestedInput
   followTheMoneyScores?: Prisma.FollowTheMoneyScoreUncheckedUpdateManyWithoutRepresentativeNestedInput
@@ -1009,6 +1152,7 @@ export type RepresentativeCreateWithoutStockTradesInput = {
   updatedAt?: Date | string
   votes?: Prisma.RepresentativeVoteCreateNestedManyWithoutRepresentativeInput
   fundingSources?: Prisma.FundingSourceCreateNestedManyWithoutRepresentativeInput
+  fundingContributors?: Prisma.FundingContributorCreateNestedManyWithoutRepresentativeInput
   llmSummary?: Prisma.LlmSummaryCreateNestedOneWithoutRepresentativeInput
   followTheMoneyScores?: Prisma.FollowTheMoneyScoreCreateNestedManyWithoutRepresentativeInput
 }
@@ -1033,6 +1177,7 @@ export type RepresentativeUncheckedCreateWithoutStockTradesInput = {
   updatedAt?: Date | string
   votes?: Prisma.RepresentativeVoteUncheckedCreateNestedManyWithoutRepresentativeInput
   fundingSources?: Prisma.FundingSourceUncheckedCreateNestedManyWithoutRepresentativeInput
+  fundingContributors?: Prisma.FundingContributorUncheckedCreateNestedManyWithoutRepresentativeInput
   llmSummary?: Prisma.LlmSummaryUncheckedCreateNestedOneWithoutRepresentativeInput
   followTheMoneyScores?: Prisma.FollowTheMoneyScoreUncheckedCreateNestedManyWithoutRepresentativeInput
 }
@@ -1072,6 +1217,7 @@ export type RepresentativeUpdateWithoutStockTradesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   votes?: Prisma.RepresentativeVoteUpdateManyWithoutRepresentativeNestedInput
   fundingSources?: Prisma.FundingSourceUpdateManyWithoutRepresentativeNestedInput
+  fundingContributors?: Prisma.FundingContributorUpdateManyWithoutRepresentativeNestedInput
   llmSummary?: Prisma.LlmSummaryUpdateOneWithoutRepresentativeNestedInput
   followTheMoneyScores?: Prisma.FollowTheMoneyScoreUpdateManyWithoutRepresentativeNestedInput
 }
@@ -1096,6 +1242,7 @@ export type RepresentativeUncheckedUpdateWithoutStockTradesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   votes?: Prisma.RepresentativeVoteUncheckedUpdateManyWithoutRepresentativeNestedInput
   fundingSources?: Prisma.FundingSourceUncheckedUpdateManyWithoutRepresentativeNestedInput
+  fundingContributors?: Prisma.FundingContributorUncheckedUpdateManyWithoutRepresentativeNestedInput
   llmSummary?: Prisma.LlmSummaryUncheckedUpdateOneWithoutRepresentativeNestedInput
   followTheMoneyScores?: Prisma.FollowTheMoneyScoreUncheckedUpdateManyWithoutRepresentativeNestedInput
 }
@@ -1119,6 +1266,7 @@ export type RepresentativeCreateWithoutLlmSummaryInput = {
   updatedAt?: Date | string
   votes?: Prisma.RepresentativeVoteCreateNestedManyWithoutRepresentativeInput
   fundingSources?: Prisma.FundingSourceCreateNestedManyWithoutRepresentativeInput
+  fundingContributors?: Prisma.FundingContributorCreateNestedManyWithoutRepresentativeInput
   stockTrades?: Prisma.StockTradeCreateNestedManyWithoutRepresentativeInput
   followTheMoneyScores?: Prisma.FollowTheMoneyScoreCreateNestedManyWithoutRepresentativeInput
 }
@@ -1143,6 +1291,7 @@ export type RepresentativeUncheckedCreateWithoutLlmSummaryInput = {
   updatedAt?: Date | string
   votes?: Prisma.RepresentativeVoteUncheckedCreateNestedManyWithoutRepresentativeInput
   fundingSources?: Prisma.FundingSourceUncheckedCreateNestedManyWithoutRepresentativeInput
+  fundingContributors?: Prisma.FundingContributorUncheckedCreateNestedManyWithoutRepresentativeInput
   stockTrades?: Prisma.StockTradeUncheckedCreateNestedManyWithoutRepresentativeInput
   followTheMoneyScores?: Prisma.FollowTheMoneyScoreUncheckedCreateNestedManyWithoutRepresentativeInput
 }
@@ -1182,6 +1331,7 @@ export type RepresentativeUpdateWithoutLlmSummaryInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   votes?: Prisma.RepresentativeVoteUpdateManyWithoutRepresentativeNestedInput
   fundingSources?: Prisma.FundingSourceUpdateManyWithoutRepresentativeNestedInput
+  fundingContributors?: Prisma.FundingContributorUpdateManyWithoutRepresentativeNestedInput
   stockTrades?: Prisma.StockTradeUpdateManyWithoutRepresentativeNestedInput
   followTheMoneyScores?: Prisma.FollowTheMoneyScoreUpdateManyWithoutRepresentativeNestedInput
 }
@@ -1206,6 +1356,7 @@ export type RepresentativeUncheckedUpdateWithoutLlmSummaryInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   votes?: Prisma.RepresentativeVoteUncheckedUpdateManyWithoutRepresentativeNestedInput
   fundingSources?: Prisma.FundingSourceUncheckedUpdateManyWithoutRepresentativeNestedInput
+  fundingContributors?: Prisma.FundingContributorUncheckedUpdateManyWithoutRepresentativeNestedInput
   stockTrades?: Prisma.StockTradeUncheckedUpdateManyWithoutRepresentativeNestedInput
   followTheMoneyScores?: Prisma.FollowTheMoneyScoreUncheckedUpdateManyWithoutRepresentativeNestedInput
 }
@@ -1229,6 +1380,7 @@ export type RepresentativeCreateWithoutFollowTheMoneyScoresInput = {
   updatedAt?: Date | string
   votes?: Prisma.RepresentativeVoteCreateNestedManyWithoutRepresentativeInput
   fundingSources?: Prisma.FundingSourceCreateNestedManyWithoutRepresentativeInput
+  fundingContributors?: Prisma.FundingContributorCreateNestedManyWithoutRepresentativeInput
   stockTrades?: Prisma.StockTradeCreateNestedManyWithoutRepresentativeInput
   llmSummary?: Prisma.LlmSummaryCreateNestedOneWithoutRepresentativeInput
 }
@@ -1253,6 +1405,7 @@ export type RepresentativeUncheckedCreateWithoutFollowTheMoneyScoresInput = {
   updatedAt?: Date | string
   votes?: Prisma.RepresentativeVoteUncheckedCreateNestedManyWithoutRepresentativeInput
   fundingSources?: Prisma.FundingSourceUncheckedCreateNestedManyWithoutRepresentativeInput
+  fundingContributors?: Prisma.FundingContributorUncheckedCreateNestedManyWithoutRepresentativeInput
   stockTrades?: Prisma.StockTradeUncheckedCreateNestedManyWithoutRepresentativeInput
   llmSummary?: Prisma.LlmSummaryUncheckedCreateNestedOneWithoutRepresentativeInput
 }
@@ -1292,6 +1445,7 @@ export type RepresentativeUpdateWithoutFollowTheMoneyScoresInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   votes?: Prisma.RepresentativeVoteUpdateManyWithoutRepresentativeNestedInput
   fundingSources?: Prisma.FundingSourceUpdateManyWithoutRepresentativeNestedInput
+  fundingContributors?: Prisma.FundingContributorUpdateManyWithoutRepresentativeNestedInput
   stockTrades?: Prisma.StockTradeUpdateManyWithoutRepresentativeNestedInput
   llmSummary?: Prisma.LlmSummaryUpdateOneWithoutRepresentativeNestedInput
 }
@@ -1316,6 +1470,7 @@ export type RepresentativeUncheckedUpdateWithoutFollowTheMoneyScoresInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   votes?: Prisma.RepresentativeVoteUncheckedUpdateManyWithoutRepresentativeNestedInput
   fundingSources?: Prisma.FundingSourceUncheckedUpdateManyWithoutRepresentativeNestedInput
+  fundingContributors?: Prisma.FundingContributorUncheckedUpdateManyWithoutRepresentativeNestedInput
   stockTrades?: Prisma.StockTradeUncheckedUpdateManyWithoutRepresentativeNestedInput
   llmSummary?: Prisma.LlmSummaryUncheckedUpdateOneWithoutRepresentativeNestedInput
 }
@@ -1328,6 +1483,7 @@ export type RepresentativeUncheckedUpdateWithoutFollowTheMoneyScoresInput = {
 export type RepresentativeCountOutputType = {
   votes: number
   fundingSources: number
+  fundingContributors: number
   stockTrades: number
   followTheMoneyScores: number
 }
@@ -1335,6 +1491,7 @@ export type RepresentativeCountOutputType = {
 export type RepresentativeCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   votes?: boolean | RepresentativeCountOutputTypeCountVotesArgs
   fundingSources?: boolean | RepresentativeCountOutputTypeCountFundingSourcesArgs
+  fundingContributors?: boolean | RepresentativeCountOutputTypeCountFundingContributorsArgs
   stockTrades?: boolean | RepresentativeCountOutputTypeCountStockTradesArgs
   followTheMoneyScores?: boolean | RepresentativeCountOutputTypeCountFollowTheMoneyScoresArgs
 }
@@ -1361,6 +1518,13 @@ export type RepresentativeCountOutputTypeCountVotesArgs<ExtArgs extends runtime.
  */
 export type RepresentativeCountOutputTypeCountFundingSourcesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.FundingSourceWhereInput
+}
+
+/**
+ * RepresentativeCountOutputType without action
+ */
+export type RepresentativeCountOutputTypeCountFundingContributorsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.FundingContributorWhereInput
 }
 
 /**
@@ -1398,6 +1562,7 @@ export type RepresentativeSelect<ExtArgs extends runtime.Types.Extensions.Intern
   updatedAt?: boolean
   votes?: boolean | Prisma.Representative$votesArgs<ExtArgs>
   fundingSources?: boolean | Prisma.Representative$fundingSourcesArgs<ExtArgs>
+  fundingContributors?: boolean | Prisma.Representative$fundingContributorsArgs<ExtArgs>
   stockTrades?: boolean | Prisma.Representative$stockTradesArgs<ExtArgs>
   llmSummary?: boolean | Prisma.Representative$llmSummaryArgs<ExtArgs>
   followTheMoneyScores?: boolean | Prisma.Representative$followTheMoneyScoresArgs<ExtArgs>
@@ -1468,6 +1633,7 @@ export type RepresentativeOmit<ExtArgs extends runtime.Types.Extensions.Internal
 export type RepresentativeInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   votes?: boolean | Prisma.Representative$votesArgs<ExtArgs>
   fundingSources?: boolean | Prisma.Representative$fundingSourcesArgs<ExtArgs>
+  fundingContributors?: boolean | Prisma.Representative$fundingContributorsArgs<ExtArgs>
   stockTrades?: boolean | Prisma.Representative$stockTradesArgs<ExtArgs>
   llmSummary?: boolean | Prisma.Representative$llmSummaryArgs<ExtArgs>
   followTheMoneyScores?: boolean | Prisma.Representative$followTheMoneyScoresArgs<ExtArgs>
@@ -1481,6 +1647,7 @@ export type $RepresentativePayload<ExtArgs extends runtime.Types.Extensions.Inte
   objects: {
     votes: Prisma.$RepresentativeVotePayload<ExtArgs>[]
     fundingSources: Prisma.$FundingSourcePayload<ExtArgs>[]
+    fundingContributors: Prisma.$FundingContributorPayload<ExtArgs>[]
     stockTrades: Prisma.$StockTradePayload<ExtArgs>[]
     llmSummary: Prisma.$LlmSummaryPayload<ExtArgs> | null
     followTheMoneyScores: Prisma.$FollowTheMoneyScorePayload<ExtArgs>[]
@@ -1899,6 +2066,7 @@ export interface Prisma__RepresentativeClient<T, Null = never, ExtArgs extends r
   readonly [Symbol.toStringTag]: "PrismaPromise"
   votes<T extends Prisma.Representative$votesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Representative$votesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RepresentativeVotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   fundingSources<T extends Prisma.Representative$fundingSourcesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Representative$fundingSourcesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FundingSourcePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  fundingContributors<T extends Prisma.Representative$fundingContributorsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Representative$fundingContributorsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FundingContributorPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   stockTrades<T extends Prisma.Representative$stockTradesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Representative$stockTradesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StockTradePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   llmSummary<T extends Prisma.Representative$llmSummaryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Representative$llmSummaryArgs<ExtArgs>>): Prisma.Prisma__LlmSummaryClient<runtime.Types.Result.GetResult<Prisma.$LlmSummaryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   followTheMoneyScores<T extends Prisma.Representative$followTheMoneyScoresArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Representative$followTheMoneyScoresArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FollowTheMoneyScorePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2386,6 +2554,30 @@ export type Representative$fundingSourcesArgs<ExtArgs extends runtime.Types.Exte
   take?: number
   skip?: number
   distinct?: Prisma.FundingSourceScalarFieldEnum | Prisma.FundingSourceScalarFieldEnum[]
+}
+
+/**
+ * Representative.fundingContributors
+ */
+export type Representative$fundingContributorsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FundingContributor
+   */
+  select?: Prisma.FundingContributorSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the FundingContributor
+   */
+  omit?: Prisma.FundingContributorOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FundingContributorInclude<ExtArgs> | null
+  where?: Prisma.FundingContributorWhereInput
+  orderBy?: Prisma.FundingContributorOrderByWithRelationInput | Prisma.FundingContributorOrderByWithRelationInput[]
+  cursor?: Prisma.FundingContributorWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.FundingContributorScalarFieldEnum | Prisma.FundingContributorScalarFieldEnum[]
 }
 
 /**

@@ -67,6 +67,11 @@ export type RepresentativeVote = Prisma.RepresentativeVoteModel
  */
 export type FundingSource = Prisma.FundingSourceModel
 /**
+ * Model FundingContributor
+ * 
+ */
+export type FundingContributor = Prisma.FundingContributorModel
+/**
  * Model StockTrade
  * 
  */

@@ -2,12 +2,15 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { getScores } from './score-fn'
 import { getVotesByIndustry } from '../voting/voting-fn'
+import { congressBillUrl } from '#/lib/congress-bill-url'
 
 const METHODOLOGY = `Follow the Money asks one question per industry: is industry money plausibly swaying this representative's votes?
 
 It juxtaposes two things:
 1. Alignment rate — of the votes that actually take a side on this industry's bills, what share favored the industry? Each bill is classified by AI as benefiting ("pro") or harming ("anti") the industry; a vote is Favorable if the rep voted Yea on a pro bill or Nay on an anti bill.
-2. Network money deployed — the total the industry put around this seat: direct PAC contributions, bundled/conduit donations, and supportive outside spending (independent expenditures).
+2. Network money deployed — the total the industry put around this seat: direct PAC contributions, bundled/conduit donations, and supportive outside spending (independent expenditures). This figure is recency-weighted, to stay commensurate with the current voting record.
+
+3. Donor relationship durability — how persistently the industry has funded this representative across their whole FEC career: the career total, how many cycles it gave money, and its longest unbroken streak of consecutive cycles. A streak of 4+ consecutive cycles (8+ years) is marked "entrenched." A persistent, decades-long relationship is a stronger signal that votes track donor opinion than a single large but recent contribution — and unlike a raw dollar total, a streak can't be inflated by tenure alone (a freshman can't have one).
 
 We only show an alignment rate once there are at least 5 votes that take a side. Below that the record is too thin to judge, so the row reads "insufficient voting record" and shows the money only — money alone is never treated as a voting verdict.
 
@@ -115,7 +118,7 @@ function VoteDrillDown({ bioguideId, industry }: { bioguideId: string; industry:
               <tr key={v.id}>
                 <td className="px-3 py-2">
                   <a
-                    href={`https://congress.gov/bill/${v.bill.id}`}
+                    href={congressBillUrl(v.bill.id)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="font-medium text-(--sea-ink) hover:underline"
@@ -201,8 +204,34 @@ function MoneyContext({ s }: { s: ScoreRow }) {
   if (s.moneyIE > 0) parts.push(`${fmtMoney(s.moneyIE)} outside spending`)
   return (
     <div className="text-xs text-(--sea-ink-soft)">
-      <span className="font-medium text-(--sea-ink)">{fmtMoney(s.networkMoneyDeployed)}</span> deployed
+      <span className="font-medium text-(--sea-ink)">{fmtMoney(s.networkMoneyDeployed)}</span> deployed (recent)
       {parts.length > 0 && <span> · {parts.join(' · ')}</span>}
+    </div>
+  )
+}
+
+// Donor Relationship Durability — full-career, money-only. A long unbroken
+// streak (4+ consecutive cycles) signals an entrenched relationship.
+function DurabilityContext({ s }: { s: ScoreRow }) {
+  if (s.careerTotal <= 0 || s.activeCycles === 0) return null
+  const entrenched = s.longestStreak >= 4
+  return (
+    <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-(--sea-ink-soft)">
+      <span className="font-medium text-(--sea-ink)">{fmtMoney(s.careerTotal)}</span>
+      <span>career</span>
+      <span>·</span>
+      <span>
+        {s.activeCycles} {s.activeCycles === 1 ? 'cycle' : 'cycles'}
+        {s.firstCycle && s.lastCycle ? ` (${s.firstCycle}–${s.lastCycle})` : ''}
+      </span>
+      <span>·</span>
+      {entrenched ? (
+        <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+          entrenched · {s.longestStreak}-cycle streak
+        </span>
+      ) : (
+        <span>{s.longestStreak}-cycle streak</span>
+      )}
     </div>
   )
 }
@@ -272,6 +301,7 @@ export default function FollowTheMoneyScore({ bioguideId }: { bioguideId: string
                     </span>
                     <div className="mt-1">
                       <MoneyContext s={s} />
+                      <DurabilityContext s={s} />
                     </div>
                   </div>
                   <AlignmentHeadline s={s} />

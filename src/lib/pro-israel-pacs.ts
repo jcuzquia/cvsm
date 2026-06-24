@@ -45,3 +45,22 @@ export const PRO_ISRAEL_PAC_COMMITTEE_IDS: string[] = [
  * on a candidate's behalf without coordination with the campaign.
  */
 export const UNITED_DEMOCRACY_PROJECT_ID = 'C00799031'
+
+/**
+ * Display names per committee ID — used for the funding drill-down. For the
+ * bundled stream the receipt's contributor_name is the *individual* donor, so
+ * we label the line with the conduit PAC's name from here instead.
+ */
+export const PRO_ISRAEL_PAC_NAMES: Record<string, string> = {
+  C00797670: 'AIPAC PAC',
+  C00799031: 'United Democracy Project (AIPAC)',
+  C00710848: 'DMFI PAC',
+  C00699470: 'Pro-Israel America PAC',
+  C00740936: 'Pro-Israel America Action Fund',
+  C00247403: 'NORPAC',
+  C00345132: 'Republican Jewish Coalition PAC',
+  C00139659: 'JACPAC',
+  C00135541: 'To Protect Our Heritage PAC',
+  C00127811: 'U.S. Israel PAC',
+  C00815753: 'J Street Action Fund',
+}

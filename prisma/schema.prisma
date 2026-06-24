@@ -28,6 +28,7 @@ model Representative {
 
   votes                RepresentativeVote[]
   fundingSources       FundingSource[]
+  fundingContributors  FundingContributor[]
   stockTrades          StockTrade[]
   llmSummary           LlmSummary?
   followTheMoneyScores FollowTheMoneyScore[]
@@ -89,6 +90,26 @@ model FundingSource {
   @@unique([representativeId, industryName, electionCycle, contributionType])
 }
 
+// Per-PAC detail behind a FundingSource industry total — powers the Funding
+// Sources drill-down. industry is the watchlist slug; committeeName is the donor
+// PAC's name (for the bundled stream this is the conduit PAC, e.g. AIPAC, not
+// the individual donor). contributionType: direct | bundled | independent_expenditure.
+model FundingContributor {
+  id               Int      @id @default(autoincrement())
+  representativeId Int
+  industry         String
+  committeeId      String
+  committeeName    String
+  electionCycle    Int
+  contributionType String
+  amount           BigInt
+  createdAt        DateTime @default(now())
+
+  representative Representative @relation(fields: [representativeId], references: [id])
+
+  @@unique([representativeId, industry, committeeId, electionCycle, contributionType])
+}
+
 model StockTrade {
   id                Int      @id @default(autoincrement())
   representativeId  Int
@@ -147,6 +168,15 @@ model FollowTheMoneyScore {
   moneyIE                BigInt @default(0)
   networkMoneyDeployed   BigInt @default(0)
   dollarPerFavorableVote BigInt?
+
+  // Donor Relationship Durability — full-career, money-only (unweighted). A
+  // persistent multi-cycle relationship is the capture signal; see ADR 0006.
+  careerTotal    BigInt @default(0)
+  activeCycles   Int    @default(0)
+  longestStreak  Int    @default(0)
+  perCycleAvg    BigInt @default(0)
+  firstCycle     Int?
+  lastCycle      Int?
 
   computedAt       DateTime @default(now())
 

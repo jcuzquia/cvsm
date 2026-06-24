@@ -39,13 +39,15 @@ export const getScores = createServerFn({ method: 'GET' })
     })
 
     // Sort: industries with an alignment verdict first (most favorable first),
-    // then those with money but insufficient record (most money first).
+    // then those with money but insufficient record — most entrenched (longest
+    // donor-relationship streak) first, then by career total.
     const sorted = scores.sort((a, b) => {
       const aHas = a.alignmentRate != null
       const bHas = b.alignmentRate != null
       if (aHas !== bHas) return aHas ? -1 : 1
       if (aHas && bHas) return (b.alignmentRate ?? 0) - (a.alignmentRate ?? 0)
-      return Number(b.networkMoneyDeployed) - Number(a.networkMoneyDeployed)
+      if (a.longestStreak !== b.longestStreak) return b.longestStreak - a.longestStreak
+      return Number(b.careerTotal) - Number(a.careerTotal)
     })
 
     return sorted.map((s) => ({
@@ -65,6 +67,13 @@ export const getScores = createServerFn({ method: 'GET' })
       networkMoneyDeployed: Number(s.networkMoneyDeployed),
       dollarPerFavorableVote:
         s.dollarPerFavorableVote != null ? Number(s.dollarPerFavorableVote) : null,
+      // Donor Relationship Durability (full-career, money-only).
+      careerTotal: Number(s.careerTotal),
+      activeCycles: s.activeCycles,
+      longestStreak: s.longestStreak,
+      perCycleAvg: Number(s.perCycleAvg),
+      firstCycle: s.firstCycle,
+      lastCycle: s.lastCycle,
       computedAt: s.computedAt.toISOString(),
     }))
   })

@@ -2,14 +2,20 @@
  * Builds the deep Vote Corpus (ADR 0005). Run once to backfill, then daily via
  * cron to pick up new rolls (the SyncState cursor makes it incremental).
  *
- *   npm run corpus:build               # seed members + House + Senate + scores
- *   npm run corpus:build -- --house    # House rolls only
- *   npm run corpus:build -- --senate   # Senate only
+ *   npm run corpus:build                       # seed members + House + Senate + scores
+ *   npm run corpus:build -- --house            # House rolls only
+ *   npm run corpus:build -- --senate           # Senate only
  *   npm run corpus:build -- --skip-seed --skip-scores
+ *   npm run corpus:build -- --member=G000359   # deep-sync ONE member (+score), by bioguide id
+ *   npm run corpus:build -- --member=G000359,F000484 --member-max=300
  */
 import { prisma } from '#/db'
 import { seedAllMembers } from '#/server/congress/member-lookup'
 import { buildHouseCorpus, buildSenateCorpus } from '#/server/congress/corpus-sync'
+import {
+  syncSenateVotesViaGovTrack,
+  syncHouseVotesFromClerk,
+} from '#/server/congress/vote-sync'
 import { computeScoresForRepresentative } from '#/server/scoring/follow-the-money'
 
 const argv = process.argv.slice(2)
@@ -20,7 +26,42 @@ const log = (msg: string) => console.log(`[corpus] ${msg}`)
 const senateMaxArg = argv.find((a) => a.startsWith('--senate-max='))
 const senateMax = senateMaxArg ? parseInt(senateMaxArg.split('=')[1], 10) : undefined
 
+// --member=ID[,ID...] deep-syncs specific members only (by bioguide id), at
+// --member-max=N depth (default 200 — the point of a single-member run is depth).
+const memberArg = argv.find((a) => a.startsWith('--member='))
+const memberIds = memberArg ? memberArg.split('=')[1].split(',').map((s) => s.trim()).filter(Boolean) : []
+const memberMaxArg = argv.find((a) => a.startsWith('--member-max='))
+const memberMax = memberMaxArg ? parseInt(memberMaxArg.split('=')[1], 10) : 200
+
+async function syncOneMember(bioguideId: string) {
+  const rep = await prisma.representative.findUnique({
+    where: { bioguideId },
+    select: { id: true, name: true, chamber: true, state: true },
+  })
+  if (!rep) {
+    log(`  ${bioguideId}: not found in DB (seed first)`)
+    return
+  }
+  const before = await prisma.representativeVote.count({ where: { representativeId: rep.id } })
+  if (rep.chamber === 'senate') {
+    await syncSenateVotesViaGovTrack(rep.id, bioguideId, rep.state, memberMax)
+  } else {
+    await syncHouseVotesFromClerk(rep.id, bioguideId)
+  }
+  const after = await prisma.representativeVote.count({ where: { representativeId: rep.id } })
+  await computeScoresForRepresentative(rep.id)
+  log(`  ${rep.name} (${bioguideId}, ${rep.chamber}): ${before} → ${after} votes, score recomputed`)
+}
+
 async function main() {
+  // Single-member mode: deep-sync just the named member(s) and exit.
+  if (memberIds.length > 0) {
+    log(`Deep-syncing ${memberIds.length} member(s) at max ${memberMax} bill votes…`)
+    for (const id of memberIds) await syncOneMember(id)
+    log('Member sync complete.')
+    return
+  }
+
   const houseOnly = args.has('--house')
   const senateOnly = args.has('--senate')
   const doHouse = !senateOnly

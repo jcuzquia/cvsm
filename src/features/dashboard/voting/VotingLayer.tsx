@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { getVotes } from './voting-fn'
 import { WATCHLIST_INDUSTRY_LABELS } from '#/lib/watchlist-industries'
+import { congressBillUrl } from '#/lib/congress-bill-url'
 
 const TOPIC_FILTERS = [
   { label: 'All', value: null },
@@ -72,7 +73,7 @@ export default function VotingLayer({ bioguideId }: { bioguideId: string }) {
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2 mb-1">
                   <a
-                    href={`https://congress.gov/bill/${v.bill.id}`}
+                    href={congressBillUrl(v.bill.id)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-sm font-medium text-(--sea-ink) hover:underline line-clamp-1"

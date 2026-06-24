@@ -56,6 +56,7 @@ export const ModelName = {
   BillIndustryStance: 'BillIndustryStance',
   RepresentativeVote: 'RepresentativeVote',
   FundingSource: 'FundingSource',
+  FundingContributor: 'FundingContributor',
   StockTrade: 'StockTrade',
   TickerSector: 'TickerSector',
   SyncState: 'SyncState',
@@ -154,6 +155,21 @@ export const FundingSourceScalarFieldEnum = {
 export type FundingSourceScalarFieldEnum = (typeof FundingSourceScalarFieldEnum)[keyof typeof FundingSourceScalarFieldEnum]
 
 
+export const FundingContributorScalarFieldEnum = {
+  id: 'id',
+  representativeId: 'representativeId',
+  industry: 'industry',
+  committeeId: 'committeeId',
+  committeeName: 'committeeName',
+  electionCycle: 'electionCycle',
+  contributionType: 'contributionType',
+  amount: 'amount',
+  createdAt: 'createdAt'
+} as const
+
+export type FundingContributorScalarFieldEnum = (typeof FundingContributorScalarFieldEnum)[keyof typeof FundingContributorScalarFieldEnum]
+
+
 export const StockTradeScalarFieldEnum = {
   id: 'id',
   representativeId: 'representativeId',
@@ -213,6 +229,12 @@ export const FollowTheMoneyScoreScalarFieldEnum = {
   moneyIE: 'moneyIE',
   networkMoneyDeployed: 'networkMoneyDeployed',
   dollarPerFavorableVote: 'dollarPerFavorableVote',
+  careerTotal: 'careerTotal',
+  activeCycles: 'activeCycles',
+  longestStreak: 'longestStreak',
+  perCycleAvg: 'perCycleAvg',
+  firstCycle: 'firstCycle',
+  lastCycle: 'lastCycle',
   computedAt: 'computedAt'
 } as const
 

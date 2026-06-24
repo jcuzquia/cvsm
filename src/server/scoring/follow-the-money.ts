@@ -39,17 +39,48 @@ export async function computeScoresForRepresentative(
 
   type Money = { direct: number; bundled: number; ie: number }
   const moneyByIndustry = new Map<WatchlistIndustry, Money>()
+  // Full-career (unweighted) money + the set of cycles funded, for Donor
+  // Relationship Durability. Unlike Network Money Deployed (recency-weighted to
+  // stay commensurate with the current-Congress vote record), durability spans
+  // the entire career — a persistent relationship is the capture signal. ADR 0006.
+  const careerByIndustry = new Map<WatchlistIndustry, { total: number; cycles: Set<number> }>()
   for (const src of fundingSources) {
-    const weight = getCycleWeight(src.electionCycle)
-    if (weight === 0) continue
     const slug = labelToSlug.get(src.industryName)
     if (!slug) continue
+    const amount = Number(src.amount)
+
+    // Durability: every cycle, unweighted.
+    const c = careerByIndustry.get(slug) ?? { total: 0, cycles: new Set<number>() }
+    c.total += amount
+    if (amount > 0) c.cycles.add(src.electionCycle)
+    careerByIndustry.set(slug, c)
+
+    // Network Money Deployed: recency-weighted.
+    const weight = getCycleWeight(src.electionCycle)
+    if (weight === 0) continue
     const m = moneyByIndustry.get(slug) ?? { direct: 0, bundled: 0, ie: 0 }
-    const amount = Number(src.amount) * weight
-    if (src.contributionType === 'bundled') m.bundled += amount
-    else if (src.contributionType === 'independent_expenditure') m.ie += amount
-    else m.direct += amount
+    const weighted = amount * weight
+    if (src.contributionType === 'bundled') m.bundled += weighted
+    else if (src.contributionType === 'independent_expenditure') m.ie += weighted
+    else m.direct += weighted
     moneyByIndustry.set(slug, m)
+  }
+
+  // Longest run of consecutive (2-year) cycles for a funded set.
+  function durabilityOf(cycles: Set<number>) {
+    const sorted = [...cycles].sort((a, b) => a - b)
+    let longest = 0, cur = 0, prev = -99
+    for (const cyc of sorted) {
+      cur = cyc === prev + 2 ? cur + 1 : 1
+      longest = Math.max(longest, cur)
+      prev = cyc
+    }
+    return {
+      activeCycles: sorted.length,
+      longestStreak: longest,
+      firstCycle: sorted[0] ?? null,
+      lastCycle: sorted[sorted.length - 1] ?? null,
+    }
   }
 
   // --- Votes with their per-industry stance ---
@@ -85,17 +116,39 @@ export async function computeScoresForRepresentative(
   for (const slug of WATCHLIST_INDUSTRIES) {
     const money = moneyByIndustry.get(slug) ?? { direct: 0, bundled: 0, ie: 0 }
     const total = money.direct + money.bundled + money.ie
+    const career = careerByIndustry.get(slug) ?? { total: 0, cycles: new Set<number>() }
+    const dur = durabilityOf(career.cycles)
+    const perCycleAvg = dur.activeCycles ? Math.round(career.total / dur.activeCycles) : 0
     const industryVotes = votesByIndustry.get(slug) ?? []
     const { countableVotes, favorableVotes, alignmentRate, hasSufficientRecord } =
       summarizeAlignment(industryVotes)
 
-    // Skip industries with neither money nor any countable votes — nothing to show.
-    if (total === 0 && countableVotes === 0) continue
+    // Skip industries with neither money (any cycle) nor any countable votes.
+    if (career.total === 0 && countableVotes === 0) continue
 
     // $/favorable vote is only meaningful once the record clears the floor — it
     // draws on the same sparse sample as the alignment rate.
     const dollarPerFavorableVote =
       hasSufficientRecord && favorableVotes > 0 ? Math.round(total / favorableVotes) : null
+
+    const fields = {
+      countableVotes,
+      favorableVotes,
+      alignmentRate,
+      moneyDirect: BigInt(Math.round(money.direct)),
+      moneyBundled: BigInt(Math.round(money.bundled)),
+      moneyIE: BigInt(Math.round(money.ie)),
+      networkMoneyDeployed: BigInt(Math.round(total)),
+      dollarPerFavorableVote:
+        dollarPerFavorableVote != null ? BigInt(dollarPerFavorableVote) : null,
+      careerTotal: BigInt(Math.round(career.total)),
+      activeCycles: dur.activeCycles,
+      longestStreak: dur.longestStreak,
+      perCycleAvg: BigInt(perCycleAvg),
+      firstCycle: dur.firstCycle,
+      lastCycle: dur.lastCycle,
+      computedAt: new Date(),
+    }
 
     await prisma.followTheMoneyScore.upsert({
       where: {
@@ -109,29 +162,9 @@ export async function computeScoresForRepresentative(
         representativeId,
         industry: slug,
         cycle: currentCycle,
-        countableVotes,
-        favorableVotes,
-        alignmentRate,
-        moneyDirect: BigInt(Math.round(money.direct)),
-        moneyBundled: BigInt(Math.round(money.bundled)),
-        moneyIE: BigInt(Math.round(money.ie)),
-        networkMoneyDeployed: BigInt(Math.round(total)),
-        dollarPerFavorableVote:
-          dollarPerFavorableVote != null ? BigInt(dollarPerFavorableVote) : null,
-        computedAt: new Date(),
+        ...fields,
       },
-      update: {
-        countableVotes,
-        favorableVotes,
-        alignmentRate,
-        moneyDirect: BigInt(Math.round(money.direct)),
-        moneyBundled: BigInt(Math.round(money.bundled)),
-        moneyIE: BigInt(Math.round(money.ie)),
-        networkMoneyDeployed: BigInt(Math.round(total)),
-        dollarPerFavorableVote:
-          dollarPerFavorableVote != null ? BigInt(dollarPerFavorableVote) : null,
-        computedAt: new Date(),
-      },
+      update: fields,
     })
   }
 }

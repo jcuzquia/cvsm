@@ -2,6 +2,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import { prisma } from '#/db'
 import { syncFundingForRepresentative, isSyncInProgress } from '#/server/fec/funding-sync'
+import { WATCHLIST_INDUSTRY_LABELS } from '#/lib/watchlist-industries'
 
 export const getFunding = createServerFn({ method: 'GET' })
   .inputValidator(z.object({ bioguideId: z.string() }))
@@ -10,12 +11,34 @@ export const getFunding = createServerFn({ method: 'GET' })
       where: { bioguideId: data.bioguideId },
       select: { id: true, fecCandidateId: true, lastSyncedFinanceAt: true },
     })
-    if (!rep) return { sources: [], currentCycle: 0, previousCycle: 0, syncing: false }
+    if (!rep) return { sources: [], contributors: {}, currentCycle: 0, previousCycle: 0, syncing: false }
 
     const sources = await prisma.fundingSource.findMany({
       where: { representativeId: rep.id },
       orderBy: [{ electionCycle: 'desc' }, { amount: 'desc' }],
     })
+
+    // Per-PAC detail for the drill-down, keyed by industry *label* (to match the
+    // FundingSource.industryName the UI groups by) → sorted contributor lines.
+    const contributorRows = await prisma.fundingContributor.findMany({
+      where: { representativeId: rep.id },
+      orderBy: { amount: 'desc' },
+    })
+    const contributors: Record<
+      string,
+      Array<{ committeeName: string; contributionType: string; amount: string; cycle: number }>
+    > = {}
+    for (const c of contributorRows) {
+      const label =
+        WATCHLIST_INDUSTRY_LABELS[c.industry as keyof typeof WATCHLIST_INDUSTRY_LABELS] ??
+        c.industry
+      ;(contributors[label] ??= []).push({
+        committeeName: c.committeeName,
+        contributionType: c.contributionType,
+        amount: c.amount.toString(),
+        cycle: c.electionCycle,
+      })
+    }
 
     const isStale =
       !rep.lastSyncedFinanceAt ||
@@ -35,6 +58,7 @@ export const getFunding = createServerFn({ method: 'GET' })
 
     return {
       sources: sources.map((s) => ({ ...s, amount: s.amount.toString() })),
+      contributors,
       currentCycle: cycles[0] ?? 0,
       previousCycle: cycles[1] ?? 0,
       syncing: isSyncInProgress(rep.id),

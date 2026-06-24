@@ -196,7 +196,7 @@ export async function syncSenateVotesViaGovTrack(
   }
 }
 
-async function syncHouseVotesFromClerk(
+export async function syncHouseVotesFromClerk(
   representativeId: number,
   bioguideId: string,
 ): Promise<void> {

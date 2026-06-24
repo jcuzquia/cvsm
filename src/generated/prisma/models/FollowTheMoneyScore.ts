@@ -38,6 +38,12 @@ export type FollowTheMoneyScoreAvgAggregateOutputType = {
   moneyIE: number | null
   networkMoneyDeployed: number | null
   dollarPerFavorableVote: number | null
+  careerTotal: number | null
+  activeCycles: number | null
+  longestStreak: number | null
+  perCycleAvg: number | null
+  firstCycle: number | null
+  lastCycle: number | null
 }
 
 export type FollowTheMoneyScoreSumAggregateOutputType = {
@@ -52,6 +58,12 @@ export type FollowTheMoneyScoreSumAggregateOutputType = {
   moneyIE: bigint | null
   networkMoneyDeployed: bigint | null
   dollarPerFavorableVote: bigint | null
+  careerTotal: bigint | null
+  activeCycles: number | null
+  longestStreak: number | null
+  perCycleAvg: bigint | null
+  firstCycle: number | null
+  lastCycle: number | null
 }
 
 export type FollowTheMoneyScoreMinAggregateOutputType = {
@@ -67,6 +79,12 @@ export type FollowTheMoneyScoreMinAggregateOutputType = {
   moneyIE: bigint | null
   networkMoneyDeployed: bigint | null
   dollarPerFavorableVote: bigint | null
+  careerTotal: bigint | null
+  activeCycles: number | null
+  longestStreak: number | null
+  perCycleAvg: bigint | null
+  firstCycle: number | null
+  lastCycle: number | null
   computedAt: Date | null
 }
 
@@ -83,6 +101,12 @@ export type FollowTheMoneyScoreMaxAggregateOutputType = {
   moneyIE: bigint | null
   networkMoneyDeployed: bigint | null
   dollarPerFavorableVote: bigint | null
+  careerTotal: bigint | null
+  activeCycles: number | null
+  longestStreak: number | null
+  perCycleAvg: bigint | null
+  firstCycle: number | null
+  lastCycle: number | null
   computedAt: Date | null
 }
 
@@ -99,6 +123,12 @@ export type FollowTheMoneyScoreCountAggregateOutputType = {
   moneyIE: number
   networkMoneyDeployed: number
   dollarPerFavorableVote: number
+  careerTotal: number
+  activeCycles: number
+  longestStreak: number
+  perCycleAvg: number
+  firstCycle: number
+  lastCycle: number
   computedAt: number
   _all: number
 }
@@ -116,6 +146,12 @@ export type FollowTheMoneyScoreAvgAggregateInputType = {
   moneyIE?: true
   networkMoneyDeployed?: true
   dollarPerFavorableVote?: true
+  careerTotal?: true
+  activeCycles?: true
+  longestStreak?: true
+  perCycleAvg?: true
+  firstCycle?: true
+  lastCycle?: true
 }
 
 export type FollowTheMoneyScoreSumAggregateInputType = {
@@ -130,6 +166,12 @@ export type FollowTheMoneyScoreSumAggregateInputType = {
   moneyIE?: true
   networkMoneyDeployed?: true
   dollarPerFavorableVote?: true
+  careerTotal?: true
+  activeCycles?: true
+  longestStreak?: true
+  perCycleAvg?: true
+  firstCycle?: true
+  lastCycle?: true
 }
 
 export type FollowTheMoneyScoreMinAggregateInputType = {
@@ -145,6 +187,12 @@ export type FollowTheMoneyScoreMinAggregateInputType = {
   moneyIE?: true
   networkMoneyDeployed?: true
   dollarPerFavorableVote?: true
+  careerTotal?: true
+  activeCycles?: true
+  longestStreak?: true
+  perCycleAvg?: true
+  firstCycle?: true
+  lastCycle?: true
   computedAt?: true
 }
 
@@ -161,6 +209,12 @@ export type FollowTheMoneyScoreMaxAggregateInputType = {
   moneyIE?: true
   networkMoneyDeployed?: true
   dollarPerFavorableVote?: true
+  careerTotal?: true
+  activeCycles?: true
+  longestStreak?: true
+  perCycleAvg?: true
+  firstCycle?: true
+  lastCycle?: true
   computedAt?: true
 }
 
@@ -177,6 +231,12 @@ export type FollowTheMoneyScoreCountAggregateInputType = {
   moneyIE?: true
   networkMoneyDeployed?: true
   dollarPerFavorableVote?: true
+  careerTotal?: true
+  activeCycles?: true
+  longestStreak?: true
+  perCycleAvg?: true
+  firstCycle?: true
+  lastCycle?: true
   computedAt?: true
   _all?: true
 }
@@ -280,6 +340,12 @@ export type FollowTheMoneyScoreGroupByOutputType = {
   moneyIE: bigint
   networkMoneyDeployed: bigint
   dollarPerFavorableVote: bigint | null
+  careerTotal: bigint
+  activeCycles: number
+  longestStreak: number
+  perCycleAvg: bigint
+  firstCycle: number | null
+  lastCycle: number | null
   computedAt: Date
   _count: FollowTheMoneyScoreCountAggregateOutputType | null
   _avg: FollowTheMoneyScoreAvgAggregateOutputType | null
@@ -319,6 +385,12 @@ export type FollowTheMoneyScoreWhereInput = {
   moneyIE?: Prisma.BigIntFilter<"FollowTheMoneyScore"> | bigint | number
   networkMoneyDeployed?: Prisma.BigIntFilter<"FollowTheMoneyScore"> | bigint | number
   dollarPerFavorableVote?: Prisma.BigIntNullableFilter<"FollowTheMoneyScore"> | bigint | number | null
+  careerTotal?: Prisma.BigIntFilter<"FollowTheMoneyScore"> | bigint | number
+  activeCycles?: Prisma.IntFilter<"FollowTheMoneyScore"> | number
+  longestStreak?: Prisma.IntFilter<"FollowTheMoneyScore"> | number
+  perCycleAvg?: Prisma.BigIntFilter<"FollowTheMoneyScore"> | bigint | number
+  firstCycle?: Prisma.IntNullableFilter<"FollowTheMoneyScore"> | number | null
+  lastCycle?: Prisma.IntNullableFilter<"FollowTheMoneyScore"> | number | null
   computedAt?: Prisma.DateTimeFilter<"FollowTheMoneyScore"> | Date | string
   representative?: Prisma.XOR<Prisma.RepresentativeScalarRelationFilter, Prisma.RepresentativeWhereInput>
 }
@@ -336,6 +408,12 @@ export type FollowTheMoneyScoreOrderByWithRelationInput = {
   moneyIE?: Prisma.SortOrder
   networkMoneyDeployed?: Prisma.SortOrder
   dollarPerFavorableVote?: Prisma.SortOrderInput | Prisma.SortOrder
+  careerTotal?: Prisma.SortOrder
+  activeCycles?: Prisma.SortOrder
+  longestStreak?: Prisma.SortOrder
+  perCycleAvg?: Prisma.SortOrder
+  firstCycle?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastCycle?: Prisma.SortOrderInput | Prisma.SortOrder
   computedAt?: Prisma.SortOrder
   representative?: Prisma.RepresentativeOrderByWithRelationInput
 }
@@ -357,6 +435,12 @@ export type FollowTheMoneyScoreWhereUniqueInput = Prisma.AtLeast<{
   moneyIE?: Prisma.BigIntFilter<"FollowTheMoneyScore"> | bigint | number
   networkMoneyDeployed?: Prisma.BigIntFilter<"FollowTheMoneyScore"> | bigint | number
   dollarPerFavorableVote?: Prisma.BigIntNullableFilter<"FollowTheMoneyScore"> | bigint | number | null
+  careerTotal?: Prisma.BigIntFilter<"FollowTheMoneyScore"> | bigint | number
+  activeCycles?: Prisma.IntFilter<"FollowTheMoneyScore"> | number
+  longestStreak?: Prisma.IntFilter<"FollowTheMoneyScore"> | number
+  perCycleAvg?: Prisma.BigIntFilter<"FollowTheMoneyScore"> | bigint | number
+  firstCycle?: Prisma.IntNullableFilter<"FollowTheMoneyScore"> | number | null
+  lastCycle?: Prisma.IntNullableFilter<"FollowTheMoneyScore"> | number | null
   computedAt?: Prisma.DateTimeFilter<"FollowTheMoneyScore"> | Date | string
   representative?: Prisma.XOR<Prisma.RepresentativeScalarRelationFilter, Prisma.RepresentativeWhereInput>
 }, "id" | "representativeId_industry_cycle">
@@ -374,6 +458,12 @@ export type FollowTheMoneyScoreOrderByWithAggregationInput = {
   moneyIE?: Prisma.SortOrder
   networkMoneyDeployed?: Prisma.SortOrder
   dollarPerFavorableVote?: Prisma.SortOrderInput | Prisma.SortOrder
+  careerTotal?: Prisma.SortOrder
+  activeCycles?: Prisma.SortOrder
+  longestStreak?: Prisma.SortOrder
+  perCycleAvg?: Prisma.SortOrder
+  firstCycle?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastCycle?: Prisma.SortOrderInput | Prisma.SortOrder
   computedAt?: Prisma.SortOrder
   _count?: Prisma.FollowTheMoneyScoreCountOrderByAggregateInput
   _avg?: Prisma.FollowTheMoneyScoreAvgOrderByAggregateInput
@@ -398,6 +488,12 @@ export type FollowTheMoneyScoreScalarWhereWithAggregatesInput = {
   moneyIE?: Prisma.BigIntWithAggregatesFilter<"FollowTheMoneyScore"> | bigint | number
   networkMoneyDeployed?: Prisma.BigIntWithAggregatesFilter<"FollowTheMoneyScore"> | bigint | number
   dollarPerFavorableVote?: Prisma.BigIntNullableWithAggregatesFilter<"FollowTheMoneyScore"> | bigint | number | null
+  careerTotal?: Prisma.BigIntWithAggregatesFilter<"FollowTheMoneyScore"> | bigint | number
+  activeCycles?: Prisma.IntWithAggregatesFilter<"FollowTheMoneyScore"> | number
+  longestStreak?: Prisma.IntWithAggregatesFilter<"FollowTheMoneyScore"> | number
+  perCycleAvg?: Prisma.BigIntWithAggregatesFilter<"FollowTheMoneyScore"> | bigint | number
+  firstCycle?: Prisma.IntNullableWithAggregatesFilter<"FollowTheMoneyScore"> | number | null
+  lastCycle?: Prisma.IntNullableWithAggregatesFilter<"FollowTheMoneyScore"> | number | null
   computedAt?: Prisma.DateTimeWithAggregatesFilter<"FollowTheMoneyScore"> | Date | string
 }
 
@@ -412,6 +508,12 @@ export type FollowTheMoneyScoreCreateInput = {
   moneyIE?: bigint | number
   networkMoneyDeployed?: bigint | number
   dollarPerFavorableVote?: bigint | number | null
+  careerTotal?: bigint | number
+  activeCycles?: number
+  longestStreak?: number
+  perCycleAvg?: bigint | number
+  firstCycle?: number | null
+  lastCycle?: number | null
   computedAt?: Date | string
   representative: Prisma.RepresentativeCreateNestedOneWithoutFollowTheMoneyScoresInput
 }
@@ -429,6 +531,12 @@ export type FollowTheMoneyScoreUncheckedCreateInput = {
   moneyIE?: bigint | number
   networkMoneyDeployed?: bigint | number
   dollarPerFavorableVote?: bigint | number | null
+  careerTotal?: bigint | number
+  activeCycles?: number
+  longestStreak?: number
+  perCycleAvg?: bigint | number
+  firstCycle?: number | null
+  lastCycle?: number | null
   computedAt?: Date | string
 }
 
@@ -443,6 +551,12 @@ export type FollowTheMoneyScoreUpdateInput = {
   moneyIE?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   networkMoneyDeployed?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   dollarPerFavorableVote?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  careerTotal?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  activeCycles?: Prisma.IntFieldUpdateOperationsInput | number
+  longestStreak?: Prisma.IntFieldUpdateOperationsInput | number
+  perCycleAvg?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  firstCycle?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastCycle?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   computedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   representative?: Prisma.RepresentativeUpdateOneRequiredWithoutFollowTheMoneyScoresNestedInput
 }
@@ -460,6 +574,12 @@ export type FollowTheMoneyScoreUncheckedUpdateInput = {
   moneyIE?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   networkMoneyDeployed?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   dollarPerFavorableVote?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  careerTotal?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  activeCycles?: Prisma.IntFieldUpdateOperationsInput | number
+  longestStreak?: Prisma.IntFieldUpdateOperationsInput | number
+  perCycleAvg?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  firstCycle?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastCycle?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   computedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -476,6 +596,12 @@ export type FollowTheMoneyScoreCreateManyInput = {
   moneyIE?: bigint | number
   networkMoneyDeployed?: bigint | number
   dollarPerFavorableVote?: bigint | number | null
+  careerTotal?: bigint | number
+  activeCycles?: number
+  longestStreak?: number
+  perCycleAvg?: bigint | number
+  firstCycle?: number | null
+  lastCycle?: number | null
   computedAt?: Date | string
 }
 
@@ -490,6 +616,12 @@ export type FollowTheMoneyScoreUpdateManyMutationInput = {
   moneyIE?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   networkMoneyDeployed?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   dollarPerFavorableVote?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  careerTotal?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  activeCycles?: Prisma.IntFieldUpdateOperationsInput | number
+  longestStreak?: Prisma.IntFieldUpdateOperationsInput | number
+  perCycleAvg?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  firstCycle?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastCycle?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   computedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -506,6 +638,12 @@ export type FollowTheMoneyScoreUncheckedUpdateManyInput = {
   moneyIE?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   networkMoneyDeployed?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   dollarPerFavorableVote?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  careerTotal?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  activeCycles?: Prisma.IntFieldUpdateOperationsInput | number
+  longestStreak?: Prisma.IntFieldUpdateOperationsInput | number
+  perCycleAvg?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  firstCycle?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastCycle?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   computedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -538,6 +676,12 @@ export type FollowTheMoneyScoreCountOrderByAggregateInput = {
   moneyIE?: Prisma.SortOrder
   networkMoneyDeployed?: Prisma.SortOrder
   dollarPerFavorableVote?: Prisma.SortOrder
+  careerTotal?: Prisma.SortOrder
+  activeCycles?: Prisma.SortOrder
+  longestStreak?: Prisma.SortOrder
+  perCycleAvg?: Prisma.SortOrder
+  firstCycle?: Prisma.SortOrder
+  lastCycle?: Prisma.SortOrder
   computedAt?: Prisma.SortOrder
 }
 
@@ -553,6 +697,12 @@ export type FollowTheMoneyScoreAvgOrderByAggregateInput = {
   moneyIE?: Prisma.SortOrder
   networkMoneyDeployed?: Prisma.SortOrder
   dollarPerFavorableVote?: Prisma.SortOrder
+  careerTotal?: Prisma.SortOrder
+  activeCycles?: Prisma.SortOrder
+  longestStreak?: Prisma.SortOrder
+  perCycleAvg?: Prisma.SortOrder
+  firstCycle?: Prisma.SortOrder
+  lastCycle?: Prisma.SortOrder
 }
 
 export type FollowTheMoneyScoreMaxOrderByAggregateInput = {
@@ -568,6 +718,12 @@ export type FollowTheMoneyScoreMaxOrderByAggregateInput = {
   moneyIE?: Prisma.SortOrder
   networkMoneyDeployed?: Prisma.SortOrder
   dollarPerFavorableVote?: Prisma.SortOrder
+  careerTotal?: Prisma.SortOrder
+  activeCycles?: Prisma.SortOrder
+  longestStreak?: Prisma.SortOrder
+  perCycleAvg?: Prisma.SortOrder
+  firstCycle?: Prisma.SortOrder
+  lastCycle?: Prisma.SortOrder
   computedAt?: Prisma.SortOrder
 }
 
@@ -584,6 +740,12 @@ export type FollowTheMoneyScoreMinOrderByAggregateInput = {
   moneyIE?: Prisma.SortOrder
   networkMoneyDeployed?: Prisma.SortOrder
   dollarPerFavorableVote?: Prisma.SortOrder
+  careerTotal?: Prisma.SortOrder
+  activeCycles?: Prisma.SortOrder
+  longestStreak?: Prisma.SortOrder
+  perCycleAvg?: Prisma.SortOrder
+  firstCycle?: Prisma.SortOrder
+  lastCycle?: Prisma.SortOrder
   computedAt?: Prisma.SortOrder
 }
 
@@ -599,6 +761,12 @@ export type FollowTheMoneyScoreSumOrderByAggregateInput = {
   moneyIE?: Prisma.SortOrder
   networkMoneyDeployed?: Prisma.SortOrder
   dollarPerFavorableVote?: Prisma.SortOrder
+  careerTotal?: Prisma.SortOrder
+  activeCycles?: Prisma.SortOrder
+  longestStreak?: Prisma.SortOrder
+  perCycleAvg?: Prisma.SortOrder
+  firstCycle?: Prisma.SortOrder
+  lastCycle?: Prisma.SortOrder
 }
 
 export type FollowTheMoneyScoreCreateNestedManyWithoutRepresentativeInput = {
@@ -670,6 +838,12 @@ export type FollowTheMoneyScoreCreateWithoutRepresentativeInput = {
   moneyIE?: bigint | number
   networkMoneyDeployed?: bigint | number
   dollarPerFavorableVote?: bigint | number | null
+  careerTotal?: bigint | number
+  activeCycles?: number
+  longestStreak?: number
+  perCycleAvg?: bigint | number
+  firstCycle?: number | null
+  lastCycle?: number | null
   computedAt?: Date | string
 }
 
@@ -685,6 +859,12 @@ export type FollowTheMoneyScoreUncheckedCreateWithoutRepresentativeInput = {
   moneyIE?: bigint | number
   networkMoneyDeployed?: bigint | number
   dollarPerFavorableVote?: bigint | number | null
+  careerTotal?: bigint | number
+  activeCycles?: number
+  longestStreak?: number
+  perCycleAvg?: bigint | number
+  firstCycle?: number | null
+  lastCycle?: number | null
   computedAt?: Date | string
 }
 
@@ -730,6 +910,12 @@ export type FollowTheMoneyScoreScalarWhereInput = {
   moneyIE?: Prisma.BigIntFilter<"FollowTheMoneyScore"> | bigint | number
   networkMoneyDeployed?: Prisma.BigIntFilter<"FollowTheMoneyScore"> | bigint | number
   dollarPerFavorableVote?: Prisma.BigIntNullableFilter<"FollowTheMoneyScore"> | bigint | number | null
+  careerTotal?: Prisma.BigIntFilter<"FollowTheMoneyScore"> | bigint | number
+  activeCycles?: Prisma.IntFilter<"FollowTheMoneyScore"> | number
+  longestStreak?: Prisma.IntFilter<"FollowTheMoneyScore"> | number
+  perCycleAvg?: Prisma.BigIntFilter<"FollowTheMoneyScore"> | bigint | number
+  firstCycle?: Prisma.IntNullableFilter<"FollowTheMoneyScore"> | number | null
+  lastCycle?: Prisma.IntNullableFilter<"FollowTheMoneyScore"> | number | null
   computedAt?: Prisma.DateTimeFilter<"FollowTheMoneyScore"> | Date | string
 }
 
@@ -745,6 +931,12 @@ export type FollowTheMoneyScoreCreateManyRepresentativeInput = {
   moneyIE?: bigint | number
   networkMoneyDeployed?: bigint | number
   dollarPerFavorableVote?: bigint | number | null
+  careerTotal?: bigint | number
+  activeCycles?: number
+  longestStreak?: number
+  perCycleAvg?: bigint | number
+  firstCycle?: number | null
+  lastCycle?: number | null
   computedAt?: Date | string
 }
 
@@ -759,6 +951,12 @@ export type FollowTheMoneyScoreUpdateWithoutRepresentativeInput = {
   moneyIE?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   networkMoneyDeployed?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   dollarPerFavorableVote?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  careerTotal?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  activeCycles?: Prisma.IntFieldUpdateOperationsInput | number
+  longestStreak?: Prisma.IntFieldUpdateOperationsInput | number
+  perCycleAvg?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  firstCycle?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastCycle?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   computedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -774,6 +972,12 @@ export type FollowTheMoneyScoreUncheckedUpdateWithoutRepresentativeInput = {
   moneyIE?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   networkMoneyDeployed?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   dollarPerFavorableVote?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  careerTotal?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  activeCycles?: Prisma.IntFieldUpdateOperationsInput | number
+  longestStreak?: Prisma.IntFieldUpdateOperationsInput | number
+  perCycleAvg?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  firstCycle?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastCycle?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   computedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -789,6 +993,12 @@ export type FollowTheMoneyScoreUncheckedUpdateManyWithoutRepresentativeInput = {
   moneyIE?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   networkMoneyDeployed?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   dollarPerFavorableVote?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  careerTotal?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  activeCycles?: Prisma.IntFieldUpdateOperationsInput | number
+  longestStreak?: Prisma.IntFieldUpdateOperationsInput | number
+  perCycleAvg?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  firstCycle?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastCycle?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   computedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -807,6 +1017,12 @@ export type FollowTheMoneyScoreSelect<ExtArgs extends runtime.Types.Extensions.I
   moneyIE?: boolean
   networkMoneyDeployed?: boolean
   dollarPerFavorableVote?: boolean
+  careerTotal?: boolean
+  activeCycles?: boolean
+  longestStreak?: boolean
+  perCycleAvg?: boolean
+  firstCycle?: boolean
+  lastCycle?: boolean
   computedAt?: boolean
   representative?: boolean | Prisma.RepresentativeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["followTheMoneyScore"]>
@@ -824,6 +1040,12 @@ export type FollowTheMoneyScoreSelectCreateManyAndReturn<ExtArgs extends runtime
   moneyIE?: boolean
   networkMoneyDeployed?: boolean
   dollarPerFavorableVote?: boolean
+  careerTotal?: boolean
+  activeCycles?: boolean
+  longestStreak?: boolean
+  perCycleAvg?: boolean
+  firstCycle?: boolean
+  lastCycle?: boolean
   computedAt?: boolean
   representative?: boolean | Prisma.RepresentativeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["followTheMoneyScore"]>
@@ -841,6 +1063,12 @@ export type FollowTheMoneyScoreSelectUpdateManyAndReturn<ExtArgs extends runtime
   moneyIE?: boolean
   networkMoneyDeployed?: boolean
   dollarPerFavorableVote?: boolean
+  careerTotal?: boolean
+  activeCycles?: boolean
+  longestStreak?: boolean
+  perCycleAvg?: boolean
+  firstCycle?: boolean
+  lastCycle?: boolean
   computedAt?: boolean
   representative?: boolean | Prisma.RepresentativeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["followTheMoneyScore"]>
@@ -858,10 +1086,16 @@ export type FollowTheMoneyScoreSelectScalar = {
   moneyIE?: boolean
   networkMoneyDeployed?: boolean
   dollarPerFavorableVote?: boolean
+  careerTotal?: boolean
+  activeCycles?: boolean
+  longestStreak?: boolean
+  perCycleAvg?: boolean
+  firstCycle?: boolean
+  lastCycle?: boolean
   computedAt?: boolean
 }
 
-export type FollowTheMoneyScoreOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "representativeId" | "industry" | "cycle" | "countableVotes" | "favorableVotes" | "alignmentRate" | "moneyDirect" | "moneyBundled" | "moneyIE" | "networkMoneyDeployed" | "dollarPerFavorableVote" | "computedAt", ExtArgs["result"]["followTheMoneyScore"]>
+export type FollowTheMoneyScoreOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "representativeId" | "industry" | "cycle" | "countableVotes" | "favorableVotes" | "alignmentRate" | "moneyDirect" | "moneyBundled" | "moneyIE" | "networkMoneyDeployed" | "dollarPerFavorableVote" | "careerTotal" | "activeCycles" | "longestStreak" | "perCycleAvg" | "firstCycle" | "lastCycle" | "computedAt", ExtArgs["result"]["followTheMoneyScore"]>
 export type FollowTheMoneyScoreInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   representative?: boolean | Prisma.RepresentativeDefaultArgs<ExtArgs>
 }
@@ -890,6 +1124,12 @@ export type $FollowTheMoneyScorePayload<ExtArgs extends runtime.Types.Extensions
     moneyIE: bigint
     networkMoneyDeployed: bigint
     dollarPerFavorableVote: bigint | null
+    careerTotal: bigint
+    activeCycles: number
+    longestStreak: number
+    perCycleAvg: bigint
+    firstCycle: number | null
+    lastCycle: number | null
     computedAt: Date
   }, ExtArgs["result"]["followTheMoneyScore"]>
   composites: {}
@@ -1327,6 +1567,12 @@ export interface FollowTheMoneyScoreFieldRefs {
   readonly moneyIE: Prisma.FieldRef<"FollowTheMoneyScore", 'BigInt'>
   readonly networkMoneyDeployed: Prisma.FieldRef<"FollowTheMoneyScore", 'BigInt'>
   readonly dollarPerFavorableVote: Prisma.FieldRef<"FollowTheMoneyScore", 'BigInt'>
+  readonly careerTotal: Prisma.FieldRef<"FollowTheMoneyScore", 'BigInt'>
+  readonly activeCycles: Prisma.FieldRef<"FollowTheMoneyScore", 'Int'>
+  readonly longestStreak: Prisma.FieldRef<"FollowTheMoneyScore", 'Int'>
+  readonly perCycleAvg: Prisma.FieldRef<"FollowTheMoneyScore", 'BigInt'>
+  readonly firstCycle: Prisma.FieldRef<"FollowTheMoneyScore", 'Int'>
+  readonly lastCycle: Prisma.FieldRef<"FollowTheMoneyScore", 'Int'>
   readonly computedAt: Prisma.FieldRef<"FollowTheMoneyScore", 'DateTime'>
 }
     

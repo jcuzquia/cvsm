@@ -389,6 +389,7 @@ export const ModelName = {
   BillIndustryStance: 'BillIndustryStance',
   RepresentativeVote: 'RepresentativeVote',
   FundingSource: 'FundingSource',
+  FundingContributor: 'FundingContributor',
   StockTrade: 'StockTrade',
   TickerSector: 'TickerSector',
   SyncState: 'SyncState',
@@ -409,7 +410,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "representative" | "bill" | "billIndustryStance" | "representativeVote" | "fundingSource" | "stockTrade" | "tickerSector" | "syncState" | "llmSummary" | "followTheMoneyScore"
+    modelProps: "representative" | "bill" | "billIndustryStance" | "representativeVote" | "fundingSource" | "fundingContributor" | "stockTrade" | "tickerSector" | "syncState" | "llmSummary" | "followTheMoneyScore"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -780,6 +781,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.FundingSourceCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.FundingSourceCountAggregateOutputType> | number
+        }
+      }
+    }
+    FundingContributor: {
+      payload: Prisma.$FundingContributorPayload<ExtArgs>
+      fields: Prisma.FundingContributorFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FundingContributorFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FundingContributorPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FundingContributorFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FundingContributorPayload>
+        }
+        findFirst: {
+          args: Prisma.FundingContributorFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FundingContributorPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FundingContributorFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FundingContributorPayload>
+        }
+        findMany: {
+          args: Prisma.FundingContributorFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FundingContributorPayload>[]
+        }
+        create: {
+          args: Prisma.FundingContributorCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FundingContributorPayload>
+        }
+        createMany: {
+          args: Prisma.FundingContributorCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FundingContributorCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FundingContributorPayload>[]
+        }
+        delete: {
+          args: Prisma.FundingContributorDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FundingContributorPayload>
+        }
+        update: {
+          args: Prisma.FundingContributorUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FundingContributorPayload>
+        }
+        deleteMany: {
+          args: Prisma.FundingContributorDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FundingContributorUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FundingContributorUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FundingContributorPayload>[]
+        }
+        upsert: {
+          args: Prisma.FundingContributorUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FundingContributorPayload>
+        }
+        aggregate: {
+          args: Prisma.FundingContributorAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFundingContributor>
+        }
+        groupBy: {
+          args: Prisma.FundingContributorGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FundingContributorGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FundingContributorCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FundingContributorCountAggregateOutputType> | number
         }
       }
     }
@@ -1267,6 +1342,21 @@ export const FundingSourceScalarFieldEnum = {
 export type FundingSourceScalarFieldEnum = (typeof FundingSourceScalarFieldEnum)[keyof typeof FundingSourceScalarFieldEnum]
 
 
+export const FundingContributorScalarFieldEnum = {
+  id: 'id',
+  representativeId: 'representativeId',
+  industry: 'industry',
+  committeeId: 'committeeId',
+  committeeName: 'committeeName',
+  electionCycle: 'electionCycle',
+  contributionType: 'contributionType',
+  amount: 'amount',
+  createdAt: 'createdAt'
+} as const
+
+export type FundingContributorScalarFieldEnum = (typeof FundingContributorScalarFieldEnum)[keyof typeof FundingContributorScalarFieldEnum]
+
+
 export const StockTradeScalarFieldEnum = {
   id: 'id',
   representativeId: 'representativeId',
@@ -1326,6 +1416,12 @@ export const FollowTheMoneyScoreScalarFieldEnum = {
   moneyIE: 'moneyIE',
   networkMoneyDeployed: 'networkMoneyDeployed',
   dollarPerFavorableVote: 'dollarPerFavorableVote',
+  careerTotal: 'careerTotal',
+  activeCycles: 'activeCycles',
+  longestStreak: 'longestStreak',
+  perCycleAvg: 'perCycleAvg',
+  firstCycle: 'firstCycle',
+  lastCycle: 'lastCycle',
   computedAt: 'computedAt'
 } as const
 
@@ -1583,6 +1679,7 @@ export type GlobalOmitConfig = {
   billIndustryStance?: Prisma.BillIndustryStanceOmit
   representativeVote?: Prisma.RepresentativeVoteOmit
   fundingSource?: Prisma.FundingSourceOmit
+  fundingContributor?: Prisma.FundingContributorOmit
   stockTrade?: Prisma.StockTradeOmit
   tickerSector?: Prisma.TickerSectorOmit
   syncState?: Prisma.SyncStateOmit
