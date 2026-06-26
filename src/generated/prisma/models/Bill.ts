@@ -30,6 +30,7 @@ export type BillMinAggregateOutputType = {
   policyArea: string | null
   watchlistIndustry: string | null
   summaryLlm: string | null
+  summaryCrs: string | null
   introducedAt: Date | null
   createdAt: Date | null
 }
@@ -40,6 +41,7 @@ export type BillMaxAggregateOutputType = {
   policyArea: string | null
   watchlistIndustry: string | null
   summaryLlm: string | null
+  summaryCrs: string | null
   introducedAt: Date | null
   createdAt: Date | null
 }
@@ -50,6 +52,7 @@ export type BillCountAggregateOutputType = {
   policyArea: number
   watchlistIndustry: number
   summaryLlm: number
+  summaryCrs: number
   introducedAt: number
   createdAt: number
   _all: number
@@ -62,6 +65,7 @@ export type BillMinAggregateInputType = {
   policyArea?: true
   watchlistIndustry?: true
   summaryLlm?: true
+  summaryCrs?: true
   introducedAt?: true
   createdAt?: true
 }
@@ -72,6 +76,7 @@ export type BillMaxAggregateInputType = {
   policyArea?: true
   watchlistIndustry?: true
   summaryLlm?: true
+  summaryCrs?: true
   introducedAt?: true
   createdAt?: true
 }
@@ -82,6 +87,7 @@ export type BillCountAggregateInputType = {
   policyArea?: true
   watchlistIndustry?: true
   summaryLlm?: true
+  summaryCrs?: true
   introducedAt?: true
   createdAt?: true
   _all?: true
@@ -165,6 +171,7 @@ export type BillGroupByOutputType = {
   policyArea: string | null
   watchlistIndustry: string | null
   summaryLlm: string | null
+  summaryCrs: string | null
   introducedAt: Date | null
   createdAt: Date
   _count: BillCountAggregateOutputType | null
@@ -196,6 +203,7 @@ export type BillWhereInput = {
   policyArea?: Prisma.StringNullableFilter<"Bill"> | string | null
   watchlistIndustry?: Prisma.StringNullableFilter<"Bill"> | string | null
   summaryLlm?: Prisma.StringNullableFilter<"Bill"> | string | null
+  summaryCrs?: Prisma.StringNullableFilter<"Bill"> | string | null
   introducedAt?: Prisma.DateTimeNullableFilter<"Bill"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Bill"> | Date | string
   votes?: Prisma.RepresentativeVoteListRelationFilter
@@ -208,6 +216,7 @@ export type BillOrderByWithRelationInput = {
   policyArea?: Prisma.SortOrderInput | Prisma.SortOrder
   watchlistIndustry?: Prisma.SortOrderInput | Prisma.SortOrder
   summaryLlm?: Prisma.SortOrderInput | Prisma.SortOrder
+  summaryCrs?: Prisma.SortOrderInput | Prisma.SortOrder
   introducedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   votes?: Prisma.RepresentativeVoteOrderByRelationAggregateInput
@@ -223,6 +232,7 @@ export type BillWhereUniqueInput = Prisma.AtLeast<{
   policyArea?: Prisma.StringNullableFilter<"Bill"> | string | null
   watchlistIndustry?: Prisma.StringNullableFilter<"Bill"> | string | null
   summaryLlm?: Prisma.StringNullableFilter<"Bill"> | string | null
+  summaryCrs?: Prisma.StringNullableFilter<"Bill"> | string | null
   introducedAt?: Prisma.DateTimeNullableFilter<"Bill"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Bill"> | Date | string
   votes?: Prisma.RepresentativeVoteListRelationFilter
@@ -235,6 +245,7 @@ export type BillOrderByWithAggregationInput = {
   policyArea?: Prisma.SortOrderInput | Prisma.SortOrder
   watchlistIndustry?: Prisma.SortOrderInput | Prisma.SortOrder
   summaryLlm?: Prisma.SortOrderInput | Prisma.SortOrder
+  summaryCrs?: Prisma.SortOrderInput | Prisma.SortOrder
   introducedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.BillCountOrderByAggregateInput
@@ -251,6 +262,7 @@ export type BillScalarWhereWithAggregatesInput = {
   policyArea?: Prisma.StringNullableWithAggregatesFilter<"Bill"> | string | null
   watchlistIndustry?: Prisma.StringNullableWithAggregatesFilter<"Bill"> | string | null
   summaryLlm?: Prisma.StringNullableWithAggregatesFilter<"Bill"> | string | null
+  summaryCrs?: Prisma.StringNullableWithAggregatesFilter<"Bill"> | string | null
   introducedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Bill"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Bill"> | Date | string
 }
@@ -261,6 +273,7 @@ export type BillCreateInput = {
   policyArea?: string | null
   watchlistIndustry?: string | null
   summaryLlm?: string | null
+  summaryCrs?: string | null
   introducedAt?: Date | string | null
   createdAt?: Date | string
   votes?: Prisma.RepresentativeVoteCreateNestedManyWithoutBillInput
@@ -273,6 +286,7 @@ export type BillUncheckedCreateInput = {
   policyArea?: string | null
   watchlistIndustry?: string | null
   summaryLlm?: string | null
+  summaryCrs?: string | null
   introducedAt?: Date | string | null
   createdAt?: Date | string
   votes?: Prisma.RepresentativeVoteUncheckedCreateNestedManyWithoutBillInput
@@ -285,6 +299,7 @@ export type BillUpdateInput = {
   policyArea?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   watchlistIndustry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   summaryLlm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summaryCrs?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introducedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   votes?: Prisma.RepresentativeVoteUpdateManyWithoutBillNestedInput
@@ -297,6 +312,7 @@ export type BillUncheckedUpdateInput = {
   policyArea?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   watchlistIndustry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   summaryLlm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summaryCrs?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introducedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   votes?: Prisma.RepresentativeVoteUncheckedUpdateManyWithoutBillNestedInput
@@ -309,6 +325,7 @@ export type BillCreateManyInput = {
   policyArea?: string | null
   watchlistIndustry?: string | null
   summaryLlm?: string | null
+  summaryCrs?: string | null
   introducedAt?: Date | string | null
   createdAt?: Date | string
 }
@@ -319,6 +336,7 @@ export type BillUpdateManyMutationInput = {
   policyArea?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   watchlistIndustry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   summaryLlm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summaryCrs?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introducedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -329,6 +347,7 @@ export type BillUncheckedUpdateManyInput = {
   policyArea?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   watchlistIndustry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   summaryLlm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summaryCrs?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introducedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -339,6 +358,7 @@ export type BillCountOrderByAggregateInput = {
   policyArea?: Prisma.SortOrder
   watchlistIndustry?: Prisma.SortOrder
   summaryLlm?: Prisma.SortOrder
+  summaryCrs?: Prisma.SortOrder
   introducedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -349,6 +369,7 @@ export type BillMaxOrderByAggregateInput = {
   policyArea?: Prisma.SortOrder
   watchlistIndustry?: Prisma.SortOrder
   summaryLlm?: Prisma.SortOrder
+  summaryCrs?: Prisma.SortOrder
   introducedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -359,6 +380,7 @@ export type BillMinOrderByAggregateInput = {
   policyArea?: Prisma.SortOrder
   watchlistIndustry?: Prisma.SortOrder
   summaryLlm?: Prisma.SortOrder
+  summaryCrs?: Prisma.SortOrder
   introducedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -402,6 +424,7 @@ export type BillCreateWithoutStancesInput = {
   policyArea?: string | null
   watchlistIndustry?: string | null
   summaryLlm?: string | null
+  summaryCrs?: string | null
   introducedAt?: Date | string | null
   createdAt?: Date | string
   votes?: Prisma.RepresentativeVoteCreateNestedManyWithoutBillInput
@@ -413,6 +436,7 @@ export type BillUncheckedCreateWithoutStancesInput = {
   policyArea?: string | null
   watchlistIndustry?: string | null
   summaryLlm?: string | null
+  summaryCrs?: string | null
   introducedAt?: Date | string | null
   createdAt?: Date | string
   votes?: Prisma.RepresentativeVoteUncheckedCreateNestedManyWithoutBillInput
@@ -440,6 +464,7 @@ export type BillUpdateWithoutStancesInput = {
   policyArea?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   watchlistIndustry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   summaryLlm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summaryCrs?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introducedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   votes?: Prisma.RepresentativeVoteUpdateManyWithoutBillNestedInput
@@ -451,6 +476,7 @@ export type BillUncheckedUpdateWithoutStancesInput = {
   policyArea?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   watchlistIndustry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   summaryLlm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summaryCrs?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introducedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   votes?: Prisma.RepresentativeVoteUncheckedUpdateManyWithoutBillNestedInput
@@ -462,6 +488,7 @@ export type BillCreateWithoutVotesInput = {
   policyArea?: string | null
   watchlistIndustry?: string | null
   summaryLlm?: string | null
+  summaryCrs?: string | null
   introducedAt?: Date | string | null
   createdAt?: Date | string
   stances?: Prisma.BillIndustryStanceCreateNestedManyWithoutBillInput
@@ -473,6 +500,7 @@ export type BillUncheckedCreateWithoutVotesInput = {
   policyArea?: string | null
   watchlistIndustry?: string | null
   summaryLlm?: string | null
+  summaryCrs?: string | null
   introducedAt?: Date | string | null
   createdAt?: Date | string
   stances?: Prisma.BillIndustryStanceUncheckedCreateNestedManyWithoutBillInput
@@ -500,6 +528,7 @@ export type BillUpdateWithoutVotesInput = {
   policyArea?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   watchlistIndustry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   summaryLlm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summaryCrs?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introducedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   stances?: Prisma.BillIndustryStanceUpdateManyWithoutBillNestedInput
@@ -511,6 +540,7 @@ export type BillUncheckedUpdateWithoutVotesInput = {
   policyArea?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   watchlistIndustry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   summaryLlm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summaryCrs?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introducedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   stances?: Prisma.BillIndustryStanceUncheckedUpdateManyWithoutBillNestedInput
@@ -562,6 +592,7 @@ export type BillSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   policyArea?: boolean
   watchlistIndustry?: boolean
   summaryLlm?: boolean
+  summaryCrs?: boolean
   introducedAt?: boolean
   createdAt?: boolean
   votes?: boolean | Prisma.Bill$votesArgs<ExtArgs>
@@ -575,6 +606,7 @@ export type BillSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   policyArea?: boolean
   watchlistIndustry?: boolean
   summaryLlm?: boolean
+  summaryCrs?: boolean
   introducedAt?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["bill"]>
@@ -585,6 +617,7 @@ export type BillSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   policyArea?: boolean
   watchlistIndustry?: boolean
   summaryLlm?: boolean
+  summaryCrs?: boolean
   introducedAt?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["bill"]>
@@ -595,11 +628,12 @@ export type BillSelectScalar = {
   policyArea?: boolean
   watchlistIndustry?: boolean
   summaryLlm?: boolean
+  summaryCrs?: boolean
   introducedAt?: boolean
   createdAt?: boolean
 }
 
-export type BillOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "policyArea" | "watchlistIndustry" | "summaryLlm" | "introducedAt" | "createdAt", ExtArgs["result"]["bill"]>
+export type BillOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "policyArea" | "watchlistIndustry" | "summaryLlm" | "summaryCrs" | "introducedAt" | "createdAt", ExtArgs["result"]["bill"]>
 export type BillInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   votes?: boolean | Prisma.Bill$votesArgs<ExtArgs>
   stances?: boolean | Prisma.Bill$stancesArgs<ExtArgs>
@@ -620,6 +654,7 @@ export type $BillPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     policyArea: string | null
     watchlistIndustry: string | null
     summaryLlm: string | null
+    summaryCrs: string | null
     introducedAt: Date | null
     createdAt: Date
   }, ExtArgs["result"]["bill"]>
@@ -1052,6 +1087,7 @@ export interface BillFieldRefs {
   readonly policyArea: Prisma.FieldRef<"Bill", 'String'>
   readonly watchlistIndustry: Prisma.FieldRef<"Bill", 'String'>
   readonly summaryLlm: Prisma.FieldRef<"Bill", 'String'>
+  readonly summaryCrs: Prisma.FieldRef<"Bill", 'String'>
   readonly introducedAt: Prisma.FieldRef<"Bill", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Bill", 'DateTime'>
 }

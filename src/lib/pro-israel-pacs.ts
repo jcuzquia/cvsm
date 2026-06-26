@@ -12,11 +12,16 @@
  * now flows. AIPAC's pre-2021 "stealth" local-PAC network (Desert Caucus, etc.)
  * is omitted — those committees are largely defunct.
  *
- * Money is attributed by matching a contribution's `contributor_id` against this
- * list (AIPAC's PAC is a conduit, so earmarked donations carry its ID). The FEC
- * `contributor_committee_id` *filter* is silently ignored by the API and must
- * not be used. United Democracy Project files independent expenditures on
- * Schedule E (fetched separately).
+ * Money is attributed from each PAC's own Schedule B disbursements to the
+ * member's committees (ADR 0007). These PACs are conduits: they bundle
+ * individual donations earmarked for a candidate and file each as a Schedule B
+ * "EARMARKED CONDUIT…" line. The earmark lands on the candidate's Schedule A
+ * under the *individual donor's* contributor_id, not the PAC's, so the older
+ * contributor_id matching saw AIPAC (which happens to file under its own ID) but
+ * $0 of J Street. Fully paginated, the Schedule B totals reproduce TrackAIPAC's
+ * per-PAC figures. The FEC `contributor_committee_id` *filter* is silently
+ * ignored by the API and must not be used. United Democracy Project also files
+ * independent expenditures on Schedule E (fetched separately).
  *
  * To add a committee: search FEC.gov, confirm the name + PAC committee_type
  * (Q/N/O/W), and add the verified committee_id with its canonical name.
@@ -37,6 +42,7 @@ export const PRO_ISRAEL_PAC_COMMITTEE_IDS: string[] = [
   'C00135541', // TO PROTECT OUR HERITAGE PAC
   'C00127811', // U.S. ISRAEL PAC (USI PAC)
   'C00815753', // J STREET ACTION FUND (liberal pro-Israel; distinct from AIPAC)
+  'C00441949', // JSTREETPAC (J Street's conduit PAC — bundles earmarked donations)
 ]
 
 /**
@@ -63,4 +69,5 @@ export const PRO_ISRAEL_PAC_NAMES: Record<string, string> = {
   C00135541: 'To Protect Our Heritage PAC',
   C00127811: 'U.S. Israel PAC',
   C00815753: 'J Street Action Fund',
+  C00441949: 'JStreetPAC',
 }

@@ -14,6 +14,8 @@ The obvious fix — collect more cycles — was blocked by cost. The old collect
 
 **3. Make all FEC calls rate-limit-safe.** A single spacing gate (~1.1s apart ≈ 54/min, under the 60/min cap) plus retry-on-429/5xx with backoff, replacing the `if (!res.ok) break` that silently dropped data under throttling.
 
+**4. Union every committee across all of a Member's FEC candidate ids.** A Member who switches chambers gets a *new* FEC candidate id — and a new principal committee — per office (e.g. a Representative elected to the Senate). Keying the receipts query off the current-office committee alone truncates the prior-chamber career exactly the durability signal is meant to capture. The sync now resolves all of the person's candidate ids — sibling candidacies found by exact normalized name within the Member's state (FEC has no cross-office person id) — unions their principal committees, and OR's every committee id into the one Schedule A query (and every candidate id into the Schedule E / IE pass). Repeated `committee_id` / `candidate_id` are honored as OR server-side, so this stays a single efficient query, not one per committee. (Concrete case: Sen. Slotkin's House committee held 120+ watchlist receipts across 2018–2024 that the senate-only lookup dropped entirely.)
+
 ## Considered alternatives
 - **Rolling 8-year (4-cycle) window.** Briefly adopted (flat-weighted, to reach any sitting senator's seating election) and then abandoned in the same session: it still truncated the long relationships that matter, and the efficiency objection that justified bounding the window evaporated once the `contributor_id` OR-query made full career cheap.
 - **Raw career-dollar total as the headline.** Rejected: it inflates with tenure, so a 20-year incumbent looks "dirtier" than a freshman purely from longevity, and a large *recent* surge (Graham pro-Israel: $752K, 2-cycle streak) would outrank a smaller *entrenched* relationship (Graham tech: $204K, 9-cycle unbroken streak) — the opposite of the signal we want. Raw total is kept visible as context; durability is the lead.
@@ -22,6 +24,7 @@ The obvious fix — collect more cycles — was blocked by cost. The old collect
 
 ## Consequences
 - `funding-sync` is rewritten around one `fetchWatchlistCareerContributions` (unified corporate + pro-Israel, full career) plus a career-wide Schedule E pass; it now wipes-and-replaces a Member's funding rows rather than upserting per cycle, since the cycle set is open-ended.
+- `getMemberFecIdentity` resolves the full set of `{ candidateIds, committeeIds }` for a Member (decision 4), replacing the single-committee `getFecCommitteeId`. Both fetchers take arrays. Chamber-switchers re-synced after this change pick up their prior-chamber cycles; until re-synced they show current-chamber only.
 - The **funding view shows full career**; the **score's money input may still weight toward recent cycles** to stay commensurate with the current-Congress vote record (ADR 0005's recency weighting). The two views intentionally differ — this divergence is recorded in CONTEXT.md ("Funding Lookback Window").
 - Re-syncing every Member is needed for full-career data to appear; only re-synced Members carry it until staleness refresh. Each full-career sync is ~80s under the throttle.
 - Wiring durability into the *score* headline (not just the funding tab) is deferred.

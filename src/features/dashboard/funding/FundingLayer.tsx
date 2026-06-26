@@ -287,6 +287,22 @@ export default function FundingLayer({ bioguideId }: { bioguideId: string }) {
         (e.g. AIPAC); other industries reflect direct PAC contributions only, so a large
         pro-Israel figure partly reflects that broader, bundled stream.
       </p>
+
+      <div className="rounded-lg border border-(--line) bg-(--chip-bg) p-2.5 text-[11px] leading-relaxed text-(--sea-ink-soft)">
+        <span className="font-medium text-(--sea-ink)">Comparing to TrackAIPAC:</span>{' '}
+        our pro-Israel figure counts FEC-traceable PAC money — both direct contributions and
+        individual donations bundled through conduit PACs (AIPAC, J Street, JACPAC), taken from
+        each PAC's own filings. These reproduce the per-PAC totals published by{' '}
+        <a
+          href="https://www.trackaipac.com/congress"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline hover:text-(--sea-ink)"
+        >
+          TrackAIPAC ↗
+        </a>. Their broader headline figure may run higher where it also attributes
+        individually-given donations by donor affiliation, which committee filings don't support.
+      </div>
     </div>
   )
 }

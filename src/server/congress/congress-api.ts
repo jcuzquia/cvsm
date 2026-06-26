@@ -118,3 +118,32 @@ export async function fetchBillDetails(
     introducedDate: bill?.introducedDate,
   }
 }
+
+/**
+ * The official CRS (Congressional Research Service) summary for a bill — a
+ * neutral, factual description used as the input to industry classification
+ * (ADR 0008). Returns the most recent summary version, HTML stripped. Null when
+ * no summary has been published yet (common for very recent bills).
+ */
+export async function fetchBillSummaryCrs(
+  congress: number,
+  type: string,
+  number: string,
+): Promise<string | null> {
+  const params = new URLSearchParams({ api_key: apiKey(), format: 'json' })
+  const res = await fetch(
+    `${BASE}/bill/${congress}/${type.toLowerCase()}/${number}/summaries?${params}`,
+  )
+  if (!res.ok) return null
+  const data = await res.json()
+  const summaries = data.summaries ?? []
+  if (summaries.length === 0) return null
+  // The API returns summaries oldest-first across bill versions; the last is the
+  // most current. Strip HTML tags and collapse whitespace to plain text.
+  const latest = summaries[summaries.length - 1]
+  const text = (latest?.text ?? '')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+  return text || null
+}

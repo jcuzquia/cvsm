@@ -86,13 +86,7 @@ function MemberDashboard() {
         <section className="island-shell rounded-2xl p-6 lg:col-span-2">
           <h2 className="mb-1 text-lg font-semibold text-(--sea-ink)">Voting Record</h2>
           <p className="mb-4 text-xs text-(--sea-ink-soft)">Last 20 votes with bill summaries</p>
-          {isHouse ? (
-            <VotingLayer bioguideId={bioguideId} />
-          ) : (
-            <p className="text-sm text-(--sea-ink-soft)">
-              Senate voting record not yet available.
-            </p>
-          )}
+          <VotingLayer bioguideId={bioguideId} />
         </section>
 
         <section className="island-shell rounded-2xl p-6">

@@ -19,7 +19,8 @@
     "db:migrate": "dotenv -e .env.local -- prisma migrate dev",
     "db:studio": "dotenv -e .env.local -- prisma studio",
     "db:seed": "dotenv -e .env.local -- prisma db seed",
-    "corpus:build": "dotenv -e .env.local -- tsx scripts/build-vote-corpus.ts"
+    "corpus:build": "dotenv -e .env.local -- tsx scripts/build-vote-corpus.ts",
+    "reclassify-stances": "dotenv -e .env.local -- tsx scripts/reclassify-stances.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^1.2.12",

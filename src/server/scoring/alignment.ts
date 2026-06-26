@@ -4,7 +4,10 @@
 
 // Minimum countable votes before an alignment rate is shown. Below this floor a
 // rate computed on 1–2 votes is noise, so we report "insufficient voting record".
-export const MIN_COUNTABLE_VOTES = 5
+// Lowered 5 → 4 (ADR 0008): the Central Mechanism Test resolves more bills to
+// neutral, so the floor was relaxed one notch to recover coverage without
+// admitting the noisiest 3-vote rates.
+export const MIN_COUNTABLE_VOTES = 4
 
 export type Stance = 'pro' | 'anti' | 'neutral'
 

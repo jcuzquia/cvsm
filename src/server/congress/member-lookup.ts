@@ -1,5 +1,5 @@
 import { prisma } from '#/db'
-import { fetchHouseMembers, fetchHouseMemberByDistrict, fetchMemberById } from './congress-api'
+import { fetchHouseMembers, fetchMemberById } from './congress-api'
 
 const STATE_NAME_TO_ABBR: Record<string, string> = {
   Alabama: 'AL', Alaska: 'AK', Arizona: 'AZ', Arkansas: 'AR', California: 'CA',
@@ -21,9 +21,16 @@ function normalizeState(state: string): string {
 }
 
 function upsertData(member: NonNullable<Awaited<ReturnType<typeof fetchMemberById>>>) {
+  // Senators have no district in the Congress.gov response (district === null);
+  // House members always carry a district number. Same marker used by
+  // seedAllMembers. Without this, the schema default ("house") mis-chambers
+  // senators looked up directly by bioguide id, sending vote-sync down the
+  // House path.
+  const isSenator = member.district === null
   return {
     fecCandidateId: member.identifiers?.fecIds?.[0] ?? null,
     name: member.name,
+    chamber: isSenator ? 'senate' : 'house',
     state: normalizeState(member.state),
     district: member.district ?? 0,
     party: member.partyName ?? 'Unknown',

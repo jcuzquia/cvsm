@@ -130,47 +130,103 @@ async function getFecCandidateIdByName(
   return sorted[0]?.candidate_id ?? null
 }
 
-async function getFecCommitteeId(
-  fecCandidateId: string,
-): Promise<string | null> {
+// Normalized (last|first) key for matching FEC candidate records to the same
+// person. FEC has no cross-office person id, so name+state is the linkage.
+function fecNameKey(raw: string): string {
+  const up = raw.toUpperCase().replace(/[.’']/g, '').trim()
+  const hasComma = up.includes(',')
+  const last = (hasComma ? up.split(',')[0] : (up.split(/\s+/).pop() ?? '')).trim()
+  const rest = hasComma ? up.split(',').slice(1).join(' ') : up
+  const first = rest.trim().split(/\s+/)[0] ?? ''
+  return `${last}|${first}`
+}
+
+// A Member who switches chambers gets a NEW FEC candidate id — and a new
+// principal committee — per office (e.g. a Representative elected to the
+// Senate). ADR 0006 collects the ENTIRE FEC career, so we must union every
+// committee across all of the person's candidate ids, not just the
+// current-office one. Sibling candidacies are found by exact normalized name
+// within the member's state (FEC has no person id), which avoids pulling in
+// unrelated same-surname candidates. Returns both the candidate ids (for the
+// Schedule E / IE pass, which filters by candidate_id) and the committee ids
+// (for the Schedule A receipts pass, which filters by committee_id).
+async function getMemberFecIdentity(
+  resolvedFecId: string,
+  name: string,
+  state: string,
+): Promise<{ candidateIds: string[]; committeeIds: string[] }> {
   const key = process.env.OPENFEC_API_KEY
   if (!key) throw new Error('OPENFEC_API_KEY is not set')
 
-  const res = await fecFetch(
-    `${BASE}/candidate/${fecCandidateId}/committees/?api_key=${key}&per_page=20`,
-  )
-  if (!res.ok) return null
-  const data = await res.json()
-  const committees: any[] = data.results ?? []
+  const stateCode = state.length === 2 ? state : (STATE_ABBR[state] ?? state)
+  const lastName = name.includes(',')
+    ? name.split(',')[0].trim()
+    : (name.split(' ').pop() ?? name)
 
-  // Prefer the committee type matching the candidate's office (H or S),
-  // falling back to the first result.
-  const principal = committees
-    .filter((c) => c.committee_type === 'H' || c.committee_type === 'S')
-    .sort(
-      (a, b) => Math.max(...(b.cycles ?? [0])) - Math.max(...(a.cycles ?? [0])),
+  const candidateIds = new Set<string>([resolvedFecId])
+
+  // Find sibling candidacies in the same state (both offices — no office filter).
+  const params = new URLSearchParams({
+    api_key: key,
+    name: lastName,
+    state: stateCode,
+    per_page: '50',
+  })
+  const res = await fecFetch(`${BASE}/candidates/?${params}`)
+  if (res.ok) {
+    const data = await res.json()
+    const results: any[] = data.results ?? []
+    // Prefer the resolved candidate's own FEC name as the match key; fall back
+    // to the Congress.gov name if it isn't in the result set.
+    const self = results.find((c) => c.candidate_id === resolvedFecId)
+    const wantKey = fecNameKey(self?.name ?? name)
+    for (const c of results) {
+      if (!c.candidate_id) continue
+      if (c.candidate_id === resolvedFecId || fecNameKey(c.name ?? '') === wantKey) {
+        candidateIds.add(c.candidate_id)
+      }
+    }
+  }
+
+  // Union the principal committee(s) across every candidate id.
+  const committeeIds = new Set<string>()
+  for (const candId of candidateIds) {
+    const cres = await fecFetch(
+      `${BASE}/candidate/${candId}/committees/?api_key=${key}&per_page=20`,
     )
+    if (!cres.ok) continue
+    const cdata = await cres.json()
+    const committees: any[] = cdata.results ?? []
+    const principal = committees.filter(
+      (c) => c.committee_type === 'H' || c.committee_type === 'S',
+    )
+    const chosen = principal.length > 0 ? principal : committees
+    for (const c of chosen) if (c.committee_id) committeeIds.add(c.committee_id)
+  }
 
-  return principal[0]?.committee_id ?? committees[0]?.committee_id ?? null
+  return { candidateIds: [...candidateIds], committeeIds: [...committeeIds] }
 }
 
-// --- Watchlist money: one efficient full-career query -----------------------
-// Every watchlist PAC committee ID (corporate industries + the pro-Israel
-// network), OR'd into a single Schedule A query as repeated `contributor_id`
-// filters. The API DOES honor `contributor_id` server-side (unlike
-// `contributor_committee_id`, which it silently ignores), so this returns ONLY
-// the money we care about — a few hundred rows even for a decades-long
-// incumbent — instead of paging the candidate's entire receipt stream.
-const PRO_ISRAEL_ID_SET = new Set(PRO_ISRAEL_PAC_COMMITTEE_IDS)
-const ALL_WATCHLIST_CONTRIBUTOR_IDS = [
-  ...new Set([
-    ...Object.values(INDUSTRY_PAC_COMMITTEE_IDS).flat(),
-    ...PRO_ISRAEL_PAC_COMMITTEE_IDS,
-  ]),
+// --- Corporate watchlist money: one efficient full-career query -------------
+// Corporate-industry PAC committee IDs, OR'd into a single Schedule A query as
+// repeated `contributor_id` filters. The API DOES honor `contributor_id`
+// server-side (unlike `contributor_committee_id`, which it silently ignores),
+// so this returns ONLY the money we care about — a few hundred rows even for a
+// decades-long incumbent — instead of paging the candidate's entire receipt
+// stream.
+//
+// Pro-Israel money is NOT collected here. Those PACs are conduits that bundle
+// individual donations earmarked to a candidate; the earmarks land on the
+// candidate's Schedule A under the *individual donor's* contributor_id (not the
+// PAC's), so a contributor_id query structurally misses them (it caught AIPAC
+// but $0 of J Street). They are collected instead from each PAC's own
+// Schedule B disbursements — see fetchProIsraelConduitContributions and
+// ADR 0007.
+const CORPORATE_CONTRIBUTOR_IDS = [
+  ...new Set(Object.values(INDUSTRY_PAC_COMMITTEE_IDS).flat()),
 ]
 
 function industryForContributor(cid: string): WatchlistIndustry | undefined {
-  if (PRO_ISRAEL_ID_SET.has(cid)) return 'pro-israel-pacs'
   return COMMITTEE_ID_TO_INDUSTRY[cid]
 }
 
@@ -183,14 +239,17 @@ type CareerContribution = {
   amount: number
 }
 
-// Fetch ALL organized watchlist money a candidate's committee received across
-// their ENTIRE career, in one pass. No cycle filter → all history. Each receipt
-// is classified by contributor_id → industry and split into direct (committee
-// entity) vs bundled (individual entity, e.g. AIPAC conduit earmarks). Deduped
-// by sub_id; memo 'X' entries excluded. Result is pre-aggregated per
-// (industry, cycle, committee, stream).
+// Fetch ALL corporate-industry watchlist money a member's committees received
+// across their ENTIRE career, in one pass. Accepts every committee the member
+// ever controlled (a chamber switch produces a new committee per office — see
+// getMemberFecIdentity), OR'd via repeated committee_id. No cycle filter → all
+// history. Each receipt is classified by contributor_id → industry. Corporate
+// PACs give from their treasury, so this is direct money. Deduped by sub_id;
+// memo 'X' entries excluded. Result is pre-aggregated per (industry, cycle,
+// committee, stream). Pro-Israel money is handled separately — see
+// fetchProIsraelConduitContributions.
 async function fetchWatchlistCareerContributions(
-  committeeId: string,
+  committeeIds: string[],
 ): Promise<CareerContribution[]> {
   const key = process.env.OPENFEC_API_KEY
   if (!key) throw new Error('OPENFEC_API_KEY is not set')
@@ -204,11 +263,11 @@ async function fetchWatchlistCareerContributions(
   for (let page = 0; page < MAX_PAGES; page++) {
     const params = new URLSearchParams({
       api_key: key,
-      committee_id: committeeId,
       per_page: '100',
       sort: '-contribution_receipt_date',
     })
-    for (const id of ALL_WATCHLIST_CONTRIBUTOR_IDS) params.append('contributor_id', id)
+    for (const cid of committeeIds) params.append('committee_id', cid)
+    for (const id of CORPORATE_CONTRIBUTOR_IDS) params.append('contributor_id', id)
     if (lastIndex !== null) {
       params.set('last_index', lastIndex)
       params.set('last_contribution_receipt_date', String(lastDate))
@@ -254,11 +313,98 @@ async function fetchWatchlistCareerContributions(
   return [...agg.values()]
 }
 
+// Pro-Israel conduit + direct money, sourced from each pro-Israel PAC's own
+// Schedule B disbursements TO the member's committees. This is the authoritative
+// FEC record of bundled (earmarked individual) money: conduits like AIPAC,
+// JStreetPAC and JACPAC collect individual donations earmarked for a candidate
+// and forward them, each filed as a Schedule B "EARMARKED CONDUIT…" line. That
+// money lands on the candidate's Schedule A under the *individual donor's* id,
+// so the contributor_id query in fetchWatchlistCareerContributions cannot see it
+// (it caught AIPAC but $0 of J Street). Reading the PAC's Schedule B instead
+// captures the full stream — fully paginated, this reproduces TrackAIPAC's
+// per-PAC totals (J Street → Slotkin = $280,120) — and avoids the double-count
+// that summing both schedules would cause (the same dollars appear on each
+// side). Deduped by sub_id; memo lines are KEPT (they are part of the conduit
+// total). Each disbursement is classified by description: an EARMARK/CONDUIT
+// line is `bundled`, anything else is the PAC's own `direct` contribution.
+// See ADR 0007.
+async function fetchProIsraelConduitContributions(
+  memberCommitteeIds: string[],
+): Promise<CareerContribution[]> {
+  const key = process.env.OPENFEC_API_KEY
+  if (!key) throw new Error('OPENFEC_API_KEY is not set')
+
+  const agg = new Map<string, CareerContribution>() // cycle|pac|stream
+  const seen = new Set<string>()
+  const MAX_PAGES = 60
+
+  for (const pac of PRO_ISRAEL_PAC_COMMITTEE_IDS) {
+    let lastIndex: string | null = null
+    let lastDate: string | null = null
+    for (let page = 0; page < MAX_PAGES; page++) {
+      const params = new URLSearchParams({
+        api_key: key,
+        committee_id: pac,
+        per_page: '100',
+        sort: '-disbursement_date',
+      })
+      for (const cid of memberCommitteeIds) params.append('recipient_committee_id', cid)
+      if (lastIndex !== null) {
+        params.set('last_index', lastIndex)
+        params.set('last_disbursement_date', String(lastDate))
+      }
+
+      const res = await fecFetch(`${BASE}/schedules/schedule_b/?${params}`)
+      if (!res.ok) break
+      const data = await res.json()
+      const results: any[] = data.results ?? []
+      if (results.length === 0) break
+
+      for (const r of results) {
+        const sub = r.sub_id != null ? String(r.sub_id) : null
+        if (sub) {
+          if (seen.has(sub)) continue
+          seen.add(sub)
+        }
+        const cycle: number = r.two_year_transaction_period
+        if (!cycle) continue
+        const amount: number = r.disbursement_amount ?? 0
+        if (amount <= 0) continue
+        const desc: string = (r.disbursement_description ?? '').toUpperCase()
+        const stream: 'direct' | 'bundled' =
+          desc.includes('EARMARK') || desc.includes('CONDUIT') ? 'bundled' : 'direct'
+        const k = `${cycle}|${pac}|${stream}`
+        const e = agg.get(k)
+        if (e) e.amount += amount
+        else
+          agg.set(k, {
+            industry: 'pro-israel-pacs',
+            cycle,
+            committeeId: pac,
+            committeeName: PRO_ISRAEL_PAC_NAMES[pac] ?? pac,
+            stream,
+            amount,
+          })
+      }
+
+      const lastIdxs = data.pagination?.last_indexes
+      if (!lastIdxs || results.length < 100) break
+      lastIndex = lastIdxs.last_index ?? null
+      lastDate = lastIdxs.last_disbursement_date ?? null
+      if (lastIndex === null) break
+    }
+  }
+
+  return [...agg.values()]
+}
+
 // Career-wide pro-Israel independent expenditures (Schedule E, outside spending
-// on the candidate's behalf), bucketed by cycle → committee → summed amount.
-// Queries each pro-Israel committee with no cycle filter.
+// on the member's behalf), bucketed by cycle → committee → summed amount.
+// Queries each pro-Israel committee with no cycle filter, across every candidate
+// id the person held (chamber switches produce multiple), OR'd via repeated
+// candidate_id.
 async function fetchProIsraelIECareer(
-  fecCandidateId: string,
+  fecCandidateIds: string[],
 ): Promise<Map<number, Map<string, number>>> {
   const key = process.env.OPENFEC_API_KEY
   if (!key) throw new Error('OPENFEC_API_KEY is not set')
@@ -267,11 +413,11 @@ async function fetchProIsraelIECareer(
   for (const proIsraelId of PRO_ISRAEL_PAC_COMMITTEE_IDS) {
     const params = new URLSearchParams({
       api_key: key,
-      candidate_id: fecCandidateId,
       committee_id: proIsraelId,
       support_oppose_indicator: 'S',
       per_page: '100',
     })
+    for (const cid of fecCandidateIds) params.append('candidate_id', cid)
     const res = await fecFetch(`${BASE}/schedules/schedule_e/?${params}`)
     if (!res.ok) continue
     const data = await res.json()
@@ -336,8 +482,14 @@ export async function syncFundingForRepresentative(
     // exist — so transient API failures don't block retries for 7 days.
     if (!resolvedFecId) return
 
-    const committeeId = await getFecCommitteeId(resolvedFecId)
-    if (!committeeId) return
+    // Every committee the person ever controlled, across all their candidate
+    // ids (chamber switches produce more than one) — see getMemberFecIdentity.
+    const { candidateIds, committeeIds } = await getMemberFecIdentity(
+      resolvedFecId,
+      rep.name,
+      rep.state,
+    )
+    if (committeeIds.length === 0) return
 
     // Both lookups succeeded — stamp now to prevent re-triggering this sync.
     await prisma.representative.update({
@@ -345,12 +497,17 @@ export async function syncFundingForRepresentative(
       data: { lastSyncedFinanceAt: new Date() },
     })
 
-    // Full-career organized watchlist money in one efficient OR'd query. We
-    // collect the entire career (not a fixed window) because donor influence
-    // persists and durable multi-cycle relationships are the core signal — see
-    // CONTEXT.md "Funding Lookback Window" / "Donor Relationship Durability".
-    const career = await fetchWatchlistCareerContributions(committeeId)
-    const ieByCycle = await fetchProIsraelIECareer(resolvedFecId)
+    // Full-career organized watchlist money. We collect the entire career (not a
+    // fixed window) because donor influence persists and durable multi-cycle
+    // relationships are the core signal — see CONTEXT.md "Funding Lookback
+    // Window" / "Donor Relationship Durability". Corporate-industry PAC money
+    // comes from the candidate's Schedule A (contributor_id); pro-Israel money
+    // comes from each conduit PAC's Schedule B (so bundled earmarks the Schedule
+    // A query can't see are captured) — see ADR 0007.
+    const corporate = await fetchWatchlistCareerContributions(committeeIds)
+    const proIsrael = await fetchProIsraelConduitContributions(committeeIds)
+    const career = [...corporate, ...proIsrael]
+    const ieByCycle = await fetchProIsraelIECareer(candidateIds)
 
     // FundingSource rows: (industry, cycle, stream) → summed amount.
     const sourceTotals = new Map<

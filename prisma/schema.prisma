@@ -40,6 +40,7 @@ model Bill {
   policyArea        String?
   watchlistIndustry String?
   summaryLlm        String?
+  summaryCrs        String?
   introducedAt      DateTime?
   createdAt         DateTime  @default(now())
 

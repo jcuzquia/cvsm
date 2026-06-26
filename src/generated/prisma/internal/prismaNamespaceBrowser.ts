@@ -109,6 +109,7 @@ export const BillScalarFieldEnum = {
   policyArea: 'policyArea',
   watchlistIndustry: 'watchlistIndustry',
   summaryLlm: 'summaryLlm',
+  summaryCrs: 'summaryCrs',
   introducedAt: 'introducedAt',
   createdAt: 'createdAt'
 } as const

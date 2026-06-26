@@ -2,8 +2,19 @@ import { generateText } from 'ai'
 import { openai } from '@ai-sdk/openai'
 import { prisma } from '#/db'
 import { getWatchlistIndustriesForPolicyArea } from '#/server/scoring/policy-area-mapping'
+import { fetchBillSummaryCrs } from '#/server/congress/congress-api'
 import { WATCHLIST_INDUSTRY_LABELS } from '#/lib/watchlist-industries'
 import type { WatchlistIndustry } from '#/lib/watchlist-industries'
+
+// Bill ids are `TYPE-NUMBER-CONGRESS` (e.g. "HR-123-119"). Split back into the
+// coordinates the Congress.gov API needs.
+function parseBillId(
+  billId: string,
+): { type: string; number: string; congress: number } | null {
+  const m = billId.match(/^([A-Za-z]+)-(\d+)-(\d+)$/)
+  if (!m) return null
+  return { type: m[1], number: m[2], congress: Number(m[3]) }
+}
 
 async function generateBillSummary(title: string, policyArea: string | null): Promise<string | null> {
   try {
@@ -21,23 +32,36 @@ async function generateBillSummary(title: string, policyArea: string | null): Pr
 async function classifyBillForIndustry(
   billId: string,
   title: string,
+  policyArea: string | null,
   summary: string | null,
   industry: WatchlistIndustry,
 ): Promise<void> {
   const label = WATCHLIST_INDUSTRY_LABELS[industry]
   try {
+    // Central Mechanism Test (ADR 0008): a bill is pro/anti only when moving
+    // this industry's money is a *central mechanism* of the bill, not an
+    // incidental side effect of a bill whose mechanism is something else. This
+    // is deliberately NOT a stated-purpose test — capture votes are usually
+    // dressed in public-interest language. Default hard to neutral.
     const { text } = await generateText({
       model: openai('gpt-4o-mini'),
-      prompt: `You are classifying US legislation for a political accountability tool.
+      prompt: `You are classifying US legislation for a political accountability tool that detects whether industry money may be swaying votes.
 
 Bill: "${title}"
-${summary ? `Summary: ${summary}` : ''}
+${policyArea ? `Policy area: ${policyArea}` : ''}
+${summary ? `Official summary: ${summary}` : ''}
 
-Would passing this bill primarily BENEFIT ("pro"), HARM ("anti"), or have NO MEANINGFUL IMPACT ("neutral") on the ${label} industry?
+Question: Is changing the ${label} industry's revenue, costs, or market position a CENTRAL MECHANISM of this bill — i.e. one of the things the bill actually operates through — or merely an incidental side effect of a bill whose real mechanism is something else?
+
+- "pro": a central mechanism of the bill benefits the ${label} industry (e.g. subsidies, contracts, deregulation, liability shields, tax breaks for it).
+- "anti": a central mechanism of the bill harms the ${label} industry (e.g. taxes, fee caps, new regulation, removing its protections).
+- "neutral": the bill's mechanism is something else and any effect on the ${label} industry is incidental — DEFAULT TO THIS when unsure.
+
+Judge the bill's operative mechanism, NOT its stated purpose. A defense appropriations bill directs defense-industry revenue (central → pro for defense) even though its stated purpose is "national security". A bill that protects crime victims but happens to impose compliance costs on tech platforms is neutral for tech — the cost is incidental to the victim-protection mechanism.
 
 Respond in exactly this format (two lines, no extra text):
 STANCE: pro|anti|neutral
-REASON: one sentence explaining why`,
+REASON: one sentence naming the central mechanism (for pro/anti) or why the impact is incidental/absent (for neutral)`,
       maxTokens: 150,
     })
 
@@ -70,19 +94,34 @@ export async function enrichBillIfNeeded(billId: string): Promise<void> {
   })
   if (!bill) return
 
-  let summary = bill.summaryLlm
-  if (!summary) {
-    summary = await generateBillSummary(bill.title, bill.policyArea)
-    if (summary) {
-      await prisma.bill.update({ where: { id: billId }, data: { summaryLlm: summary } })
+  // Prefer the official CRS summary (ADR 0008): a neutral, factual description
+  // rich enough for the Central Mechanism Test. Fetch and cache once. Fall back
+  // to the older self-generated one-liner only when no CRS summary exists yet.
+  let summaryCrs = bill.summaryCrs
+  if (!summaryCrs) {
+    const coords = parseBillId(billId)
+    if (coords) {
+      summaryCrs = await fetchBillSummaryCrs(coords.congress, coords.type, coords.number)
+      if (summaryCrs) {
+        await prisma.bill.update({ where: { id: billId }, data: { summaryCrs } })
+      }
     }
   }
+
+  let summaryLlm = bill.summaryLlm
+  if (!summaryLlm && !summaryCrs) {
+    summaryLlm = await generateBillSummary(bill.title, bill.policyArea)
+    if (summaryLlm) {
+      await prisma.bill.update({ where: { id: billId }, data: { summaryLlm } })
+    }
+  }
+  const summary = summaryCrs ?? summaryLlm
 
   const relevantIndustries = getWatchlistIndustriesForPolicyArea(bill.policyArea)
   const classified = new Set(bill.stances.map((s) => s.watchlistIndustry))
 
   for (const industry of relevantIndustries) {
     if (classified.has(industry)) continue
-    await classifyBillForIndustry(billId, bill.title, summary, industry)
+    await classifyBillForIndustry(billId, bill.title, bill.policyArea, summary, industry)
   }
 }
