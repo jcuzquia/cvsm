@@ -43,7 +43,8 @@
       "Bash(curl -s --max-time 10 \"https://api.open.fec.gov/v1/candidate/S4IN00196/committees/?api_key=n0SmOe3dT3baet4d1T95d1nqKw2DS5maJ1iJrGZh&per_page=20\")",
       "Bash(npx prisma *)",
       "Bash(DATABASE_URL=postgresql://civiclens:civiclens@localhost:5432/civiclens npx prisma db push)",
-      "Bash(DATABASE_URL=postgresql://civiclens:civiclens@localhost:5432/civiclens npx prisma generate)"
+      "Bash(DATABASE_URL=postgresql://civiclens:civiclens@localhost:5432/civiclens npx prisma generate)",
+      "Bash(npx dotenv *)"
     ]
   }
 }

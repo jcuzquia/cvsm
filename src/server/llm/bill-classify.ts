@@ -29,27 +29,53 @@ async function generateBillSummary(title: string, policyArea: string | null): Pr
   }
 }
 
-async function classifyBillForIndustry(
-  billId: string,
+// Foreign-interest / ideological PACs (e.g. Pro-Israel PACs) are not commercial
+// industries: no bill moves their "revenue, costs, or market position", so the
+// commercial Central Mechanism Test below always resolves them to neutral. They
+// buy a *foreign-policy agenda*, so they get a policy-alignment test instead.
+const POLICY_ALIGNMENT_INDUSTRIES = new Set<WatchlistIndustry>(['pro-israel-pacs'])
+
+function classificationPrompt(
+  label: string,
+  industry: WatchlistIndustry,
   title: string,
   policyArea: string | null,
   summary: string | null,
-  industry: WatchlistIndustry,
-): Promise<void> {
-  const label = WATCHLIST_INDUSTRY_LABELS[industry]
-  try {
-    // Central Mechanism Test (ADR 0008): a bill is pro/anti only when moving
-    // this industry's money is a *central mechanism* of the bill, not an
-    // incidental side effect of a bill whose mechanism is something else. This
-    // is deliberately NOT a stated-purpose test — capture votes are usually
-    // dressed in public-interest language. Default hard to neutral.
-    const { text } = await generateText({
-      model: openai('gpt-4o-mini'),
-      prompt: `You are classifying US legislation for a political accountability tool that detects whether industry money may be swaying votes.
+): string {
+  const header = `You are classifying US legislation for a political accountability tool that detects whether industry money may be swaying votes.
 
 Bill: "${title}"
 ${policyArea ? `Policy area: ${policyArea}` : ''}
-${summary ? `Official summary: ${summary}` : ''}
+${summary ? `Official summary: ${summary}` : ''}`
+
+  const footer = `Respond in exactly this format (two lines, no extra text):
+STANCE: pro|anti|neutral
+REASON: one sentence naming the central mechanism (for pro/anti) or why the impact is incidental/absent (for neutral)`
+
+  // Policy-Alignment Test — for agenda-driven PACs whose interest is a foreign /
+  // ideological policy direction, not a revenue stream. "Pro-Israel PACs" want
+  // the US to back Israel militarily and diplomatically and to pressure its
+  // adversaries (notably Iran); score the bill against THAT agenda.
+  if (POLICY_ALIGNMENT_INDUSTRIES.has(industry)) {
+    return `${header}
+
+Question: Does this bill ADVANCE or SET BACK the foreign-policy agenda that ${label} advocate — i.e. stronger US military/diplomatic backing of Israel and pressure on its adversaries (especially Iran)?
+
+- "pro": the bill advances that agenda (e.g. sanctions on Iran or its proxies, military/security aid to Israel, authorizing or sustaining US force against Israel's adversaries, arms sales to Israel).
+- "anti": the bill sets back that agenda (e.g. withdrawing or restricting US forces engaged against Iran or its proxies, blocking arms sales to Israel, cutting or conditioning aid to Israel, easing sanctions on Iran).
+- "neutral": the bill has no real bearing on that agenda — DEFAULT TO THIS when unsure.
+
+Judge the bill's operative effect on the agenda, NOT its stated purpose. A War Powers resolution removing US Armed Forces from hostilities with Iran SETS BACK the agenda (anti), even though its stated purpose is limiting unauthorized war.
+
+${footer}`
+  }
+
+  // Central Mechanism Test (ADR 0008): a bill is pro/anti only when moving this
+  // industry's money is a *central mechanism* of the bill, not an incidental
+  // side effect of a bill whose mechanism is something else. This is
+  // deliberately NOT a stated-purpose test — capture votes are usually dressed
+  // in public-interest language. Default hard to neutral.
+  return `${header}
 
 Question: Is changing the ${label} industry's revenue, costs, or market position a CENTRAL MECHANISM of this bill — i.e. one of the things the bill actually operates through — or merely an incidental side effect of a bill whose real mechanism is something else?
 
@@ -59,9 +85,21 @@ Question: Is changing the ${label} industry's revenue, costs, or market position
 
 Judge the bill's operative mechanism, NOT its stated purpose. A defense appropriations bill directs defense-industry revenue (central → pro for defense) even though its stated purpose is "national security". A bill that protects crime victims but happens to impose compliance costs on tech platforms is neutral for tech — the cost is incidental to the victim-protection mechanism.
 
-Respond in exactly this format (two lines, no extra text):
-STANCE: pro|anti|neutral
-REASON: one sentence naming the central mechanism (for pro/anti) or why the impact is incidental/absent (for neutral)`,
+${footer}`
+}
+
+async function classifyBillForIndustry(
+  billId: string,
+  title: string,
+  policyArea: string | null,
+  summary: string | null,
+  industry: WatchlistIndustry,
+): Promise<void> {
+  const label = WATCHLIST_INDUSTRY_LABELS[industry]
+  try {
+    const { text } = await generateText({
+      model: openai('gpt-4o-mini'),
+      prompt: classificationPrompt(label, industry, title, policyArea, summary),
       maxTokens: 150,
     })
 

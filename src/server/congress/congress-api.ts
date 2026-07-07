@@ -12,10 +12,37 @@ export interface CongressMember {
   partyName: string
   state: string
   district: number | null
+  chamber: 'house' | 'senate'
   terms: Array<{ startYear: number; chamber: string }>
   depiction?: { imageUrl?: string }
   officialWebsiteUrl?: string
   identifiers?: { fecIds?: string[] }
+}
+
+// Congress.gov returns a member's terms in two different shapes: the detail
+// endpoint (/member/{id}) gives a flat `terms: [...]` array, while the list
+// endpoint (/member) nests them as `terms: { item: [...] }`. Flatten both into
+// one chronological (oldest-first) array.
+function normalizeTerms(raw: any): Array<{ startYear: number; chamber: string }> {
+  const list = Array.isArray(raw.terms)
+    ? raw.terms
+    : Array.isArray(raw.terms?.item)
+      ? raw.terms.item
+      : []
+  return list
+    .map((t: any) => ({ startYear: Number(t.startYear) || 0, chamber: t.chamber ?? '' }))
+    .sort((a: { startYear: number }, b: { startYear: number }) => a.startYear - b.startYear)
+}
+
+// Chamber comes from the member's most recent term, NOT from whether they have
+// a district. At-large House members (AK, DE, ND, SD, VT, WY) have no district
+// yet are Representatives, so the old `district === null ⟹ senator` shortcut
+// mislabeled them as senators.
+function chamberFromTerms(
+  terms: Array<{ startYear: number; chamber: string }>,
+): 'house' | 'senate' {
+  const latest = terms[terms.length - 1]
+  return (latest?.chamber ?? '').toLowerCase().includes('senate') ? 'senate' : 'house'
 }
 
 // Maps raw API response (which uses directOrderName, partyHistory[], etc.)
@@ -36,13 +63,16 @@ function normalizeMember(raw: any): CongressMember {
     raw.identifiers?.fecIds ??
     (raw.identifiers?.bioguideId ? undefined : undefined)
 
+  const terms = normalizeTerms(raw)
+
   return {
     bioguideId: raw.bioguideId,
     name,
     partyName,
     state: raw.state ?? '',
     district: raw.district ?? null,
-    terms: raw.terms ?? [],
+    chamber: chamberFromTerms(terms),
+    terms,
     depiction: raw.depiction,
     officialWebsiteUrl: raw.officialWebsiteUrl,
     identifiers: fecIds ? { fecIds } : raw.identifiers,

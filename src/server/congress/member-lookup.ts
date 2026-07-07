@@ -21,16 +21,15 @@ function normalizeState(state: string): string {
 }
 
 function upsertData(member: NonNullable<Awaited<ReturnType<typeof fetchMemberById>>>) {
-  // Senators have no district in the Congress.gov response (district === null);
-  // House members always carry a district number. Same marker used by
-  // seedAllMembers. Without this, the schema default ("house") mis-chambers
-  // senators looked up directly by bioguide id, sending vote-sync down the
-  // House path.
-  const isSenator = member.district === null
+  // Chamber comes from the member's most recent term (member.chamber), not from
+  // whether they have a district: at-large House members (AK, DE, ND, SD, VT,
+  // WY) have no district yet are Representatives. The old district === null
+  // shortcut mis-chambered them as senators, sending vote-sync down the wrong
+  // path and breaking FEC candidate lookup (which filters by office).
   return {
     fecCandidateId: member.identifiers?.fecIds?.[0] ?? null,
     name: member.name,
-    chamber: isSenator ? 'senate' : 'house',
+    chamber: member.chamber,
     state: normalizeState(member.state),
     district: member.district ?? 0,
     party: member.partyName ?? 'Unknown',
@@ -79,9 +78,9 @@ async function seedAllHouseMembers(): Promise<void> {
 /**
  * Seeds ALL current members of Congress (House + Senate) in one paginated pass.
  * Congress.gov's /member endpoint ignores the chamber filter and returns all
- * ~535 members; senators are identified by district === null. Sets the chamber
- * correctly for each (unlike the older seedAllHouseMembers, which left senators
- * at the default chamber). Idempotent upsert by bioguideId. Used by the Vote
+ * ~535 members; chamber is taken from each member's most recent term
+ * (member.chamber), which correctly handles at-large House members that have no
+ * district. Idempotent upsert by bioguideId. Used by the Vote
  * Corpus backfill so every member exists before roll-call votes are inserted.
  */
 export async function seedAllMembers(): Promise<{ house: number; senate: number }> {
@@ -99,11 +98,11 @@ export async function seedAllMembers(): Promise<{ house: number; senate: number 
   let senate = 0
   for (const member of allMembers) {
     if (!member.bioguideId) continue
-    const isSenator = member.district === null
+    const isSenator = member.chamber === 'senate'
     const data = {
       fecCandidateId: member.identifiers?.fecIds?.[0] ?? null,
       name: member.name,
-      chamber: isSenator ? 'senate' : 'house',
+      chamber: member.chamber,
       state: normalizeState(member.state),
       district: member.district ?? 0,
       party: member.partyName ?? 'Unknown',
@@ -136,9 +135,9 @@ export interface MemberCard {
  * Returns the 2 senators for a state from DB (fast path) or Congress.gov.
  *
  * The Congress.gov /member endpoint ignores chamber and state filter params —
- * it returns all 535 members. Senators are identified by district === null in
- * the API response (House members always have a district number). We paginate
- * through the full member list and upsert senators with chamber = 'senate'.
+ * it returns all 535 members. Senators are identified by their most recent
+ * term's chamber (member.chamber), not by district — at-large House members
+ * also lack a district. We paginate through the full list and upsert senators.
  */
 export async function findOrSyncSenatorsByState(stateCode: string): Promise<MemberCard[]> {
   const state = stateCode.toUpperCase()
@@ -166,8 +165,9 @@ export async function findOrSyncSenatorsByState(stateCode: string): Promise<Memb
         if (offset >= total || members.length === 0) break
       }
 
-      // district === null in the API response is the reliable senator marker
-      const senators = allMembers.filter((m) => m.bioguideId && m.district === null)
+      // Chamber comes from the most recent term (m.chamber), not district —
+      // at-large House members also have district === null.
+      const senators = allMembers.filter((m) => m.bioguideId && m.chamber === 'senate')
       for (const senator of senators) {
         const data = {
           fecCandidateId: senator.identifiers?.fecIds?.[0] ?? null,
