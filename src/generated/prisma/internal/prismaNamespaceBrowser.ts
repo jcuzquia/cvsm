@@ -60,6 +60,7 @@ export const ModelName = {
   StockTrade: 'StockTrade',
   TickerSector: 'TickerSector',
   SyncState: 'SyncState',
+  SyncRun: 'SyncRun',
   LlmSummary: 'LlmSummary',
   FollowTheMoneyScore: 'FollowTheMoneyScore'
 } as const
@@ -110,6 +111,7 @@ export const BillScalarFieldEnum = {
   watchlistIndustry: 'watchlistIndustry',
   summaryLlm: 'summaryLlm',
   summaryCrs: 'summaryCrs',
+  mechanismProfile: 'mechanismProfile',
   introducedAt: 'introducedAt',
   createdAt: 'createdAt'
 } as const
@@ -207,6 +209,18 @@ export const SyncStateScalarFieldEnum = {
 export type SyncStateScalarFieldEnum = (typeof SyncStateScalarFieldEnum)[keyof typeof SyncStateScalarFieldEnum]
 
 
+export const SyncRunScalarFieldEnum = {
+  id: 'id',
+  kind: 'kind',
+  status: 'status',
+  phases: 'phases',
+  startedAt: 'startedAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SyncRunScalarFieldEnum = (typeof SyncRunScalarFieldEnum)[keyof typeof SyncRunScalarFieldEnum]
+
+
 export const LlmSummaryScalarFieldEnum = {
   id: 'id',
   representativeId: 'representativeId',
@@ -248,6 +262,14 @@ export const SortOrder = {
 } as const
 
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
 export const JsonNullValueInput = {

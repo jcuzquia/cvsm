@@ -3,11 +3,11 @@ import { z } from 'zod'
 import { prisma } from '#/db'
 import { syncVotesForRepresentative } from '#/server/congress/vote-sync'
 import { enrichBillIfNeeded } from '#/server/llm/bill-classify'
-import { POLICY_AREA_TO_WATCHLIST } from '#/server/scoring/policy-area-mapping'
 import { WATCHLIST_INDUSTRY_LABELS } from '#/lib/watchlist-industries'
 import type { WatchlistIndustry } from '#/lib/watchlist-industries'
 import { getCycleWeight } from '#/server/scoring/cycle-weights'
-import { summarizeAlignment, favorableLabel, type Stance } from '#/server/scoring/alignment'
+import { summarizeAlignment, favorableLabel  } from '#/server/scoring/alignment'
+import type {Stance} from '#/server/scoring/alignment';
 
 export const getVotes = createServerFn({ method: 'GET' })
   .inputValidator(z.object({ bioguideId: z.string() }))
@@ -67,18 +67,18 @@ export const getVotesByIndustry = createServerFn({ method: 'GET' })
       where: { representativeId: rep.id },
     })
 
-    const matchingPolicyAreas = Object.entries(POLICY_AREA_TO_WATCHLIST)
-      .filter(([, industries]) => industries?.includes(industry as never))
-      .map(([policyArea]) => policyArea)
-
     const fetchVotes = () =>
       prisma.representativeVote.findMany({
         where: {
           representativeId: rep.id,
+          // Relevance is stance-driven (ADR 0009): a vote appears under an
+          // industry iff the bill carries a stance for it. The legacy single
+          // `watchlistIndustry` field is kept as an OR so pre-classification
+          // bills still surface (and get self-healed below).
           bill: {
             OR: [
               { watchlistIndustry: industry },
-              { policyArea: { in: matchingPolicyAreas } },
+              { stances: { some: { watchlistIndustry: industry } } },
             ],
           },
         },

@@ -17,6 +17,7 @@ import {
   syncHouseVotesFromClerk,
 } from '#/server/congress/vote-sync'
 import { computeScoresForRepresentative } from '#/server/scoring/follow-the-money'
+import { createDbReporter } from '#/server/sync/reporter'
 
 const argv = process.argv.slice(2)
 const args = new Set(argv)
@@ -67,43 +68,48 @@ async function main() {
   const doHouse = !senateOnly
   const doSenate = !houseOnly
 
-  if (!args.has('--skip-seed')) {
-    log('Seeding all members…')
-    const { house, senate } = await seedAllMembers()
-    log(`Seeded ${house} House + ${senate} Senate members`)
-  }
-
-  if (doHouse) {
-    log('Building House corpus (roll-indexed)…')
-    const r = await buildHouseCorpus({ log })
-    log(`House done — bills touched: ${r.billsTouched}, votes inserted: ${r.votesInserted}`)
-  }
-
-  if (doSenate) {
-    log(`Building Senate corpus (GovTrack per-member${senateMax ? `, max ${senateMax} bill votes` : ''})…`)
-    const r = await buildSenateCorpus({ log, maxBillVotes: senateMax })
-    log(`Senate done — senators synced: ${r.senatorsSynced}`)
-  }
-
-  if (!args.has('--skip-scores')) {
-    log('Recomputing scores for reps with votes…')
-    const reps = await prisma.representativeVote.findMany({
-      distinct: ['representativeId'],
-      select: { representativeId: true },
-    })
-    let n = 0
-    for (const { representativeId } of reps) {
-      try {
-        await computeScoresForRepresentative(representativeId)
-        n++
-      } catch (e) {
-        log(`  score recompute failed for rep ${representativeId}: ${e instanceof Error ? e.message : e}`)
-      }
+  const reporter = await createDbReporter('corpus')
+  try {
+    if (!args.has('--skip-seed')) {
+      await reporter.startPhase('seed', 'Seeding members')
+      const { house, senate } = await seedAllMembers()
+      log(`Seeded ${house} House + ${senate} Senate members`)
+      await reporter.finishPhase()
     }
-    log(`Recomputed scores for ${n} reps`)
-  }
 
-  log('Corpus build complete.')
+    if (doHouse) {
+      const r = await buildHouseCorpus({ log, reporter })
+      log(`House done — bills touched: ${r.billsTouched}, votes inserted: ${r.votesInserted}`)
+    }
+
+    if (doSenate) {
+      const r = await buildSenateCorpus({ log, reporter, maxBillVotes: senateMax })
+      log(`Senate done — senators synced: ${r.senatorsSynced}`)
+    }
+
+    if (!args.has('--skip-scores')) {
+      const reps = await prisma.representativeVote.findMany({
+        distinct: ['representativeId'],
+        select: { representativeId: true },
+      })
+      await reporter.startPhase('scores', 'Recomputing scores', reps.length)
+      for (const { representativeId } of reps) {
+        try {
+          await computeScoresForRepresentative(representativeId)
+        } catch (e) {
+          log(`  score recompute failed for rep ${representativeId}: ${e instanceof Error ? e.message : e}`)
+        }
+        reporter.tick()
+      }
+      await reporter.finishPhase()
+    }
+
+    await reporter.finish()
+    log('Corpus build complete.')
+  } catch (e) {
+    await reporter.fail(e)
+    throw e
+  }
 }
 
 main()

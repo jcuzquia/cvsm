@@ -1,8 +1,9 @@
 import { prisma } from '#/db'
-import { WATCHLIST_INDUSTRIES, type WatchlistIndustry } from '#/lib/watchlist-industries'
-import { getWatchlistIndustriesForPolicyArea } from './policy-area-mapping'
+import { WATCHLIST_INDUSTRIES  } from '#/lib/watchlist-industries'
+import type {WatchlistIndustry} from '#/lib/watchlist-industries';
 import { getCycleWeight, getCurrentCycle } from './cycle-weights'
-import { summarizeAlignment, type Stance } from './alignment'
+import { summarizeAlignment  } from './alignment'
+import type {Stance} from './alignment';
 
 /**
  * The Follow the Money Score is a DIRECTIONAL within-rep signal (see ADR 0005):
@@ -88,8 +89,9 @@ export async function computeScoresForRepresentative(
     where: { representativeId },
     include: {
       bill: {
+        // Stance rows drive both relevance (which industries the vote counts
+        // toward) and direction (pro/anti/neutral) — ADR 0009.
         include: { stances: true },
-        // policyArea drives industry relevance; stances carry direction.
       },
     },
   })
@@ -100,14 +102,14 @@ export async function computeScoresForRepresentative(
     Array<{ stance: Stance | null; voteCast: string }>
   >()
   for (const vote of votes) {
-    const industries = vote.bill.watchlistIndustry
-      ? [vote.bill.watchlistIndustry as WatchlistIndustry]
-      : getWatchlistIndustriesForPolicyArea(vote.bill.policyArea)
-    for (const industry of industries) {
-      const stance = (vote.bill.stances.find((s) => s.watchlistIndustry === industry)?.stance ??
-        null) as Stance | null
+    // Relevance is stance-driven (ADR 0009): a vote counts toward an industry
+    // iff the bill carries a BillIndustryStance for it. The stage-2 mapping
+    // emits a row (incl. neutral) for every industry the bill implicates, so the
+    // stance rows are the relevance set — the static policy-area map is retired.
+    for (const s of vote.bill.stances) {
+      const industry = s.watchlistIndustry as WatchlistIndustry
       const arr = votesByIndustry.get(industry) ?? []
-      arr.push({ stance, voteCast: vote.voteCast })
+      arr.push({ stance: s.stance as Stance, voteCast: vote.voteCast })
       votesByIndustry.set(industry, arr)
     }
   }

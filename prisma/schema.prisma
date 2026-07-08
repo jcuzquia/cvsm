@@ -41,6 +41,7 @@ model Bill {
   watchlistIndustry String?
   summaryLlm        String?
   summaryCrs        String?
+  mechanismProfile  Json?
   introducedAt      DateTime?
   createdAt         DateTime  @default(now())
 
@@ -139,6 +140,20 @@ model TickerSector {
 model SyncState {
   key       String   @id
   cursor    Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
+
+// Progress record for one operator-triggered batch backfill execution — a Sync
+// Run (ADR 0010). One row per invocation. `phases` is a JSON array of
+// { key, label, done, total|null, status } read/written as a unit. `status`:
+// running | done | failed; a running row whose updatedAt is stale reads as
+// "stalled" in the sync:status readout.
+model SyncRun {
+  id        Int      @id @default(autoincrement())
+  kind      String
+  status    String   @default("running")
+  phases    Json     @default("[]")
+  startedAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 

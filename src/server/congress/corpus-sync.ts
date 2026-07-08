@@ -2,6 +2,8 @@ import { prisma } from '#/db'
 import { fetchBillDetails } from './congress-api'
 import { enrichBillIfNeeded } from '#/server/llm/bill-classify'
 import { syncSenateVotesViaGovTrack } from './vote-sync'
+import { NOOP_REPORTER  } from '#/server/sync/reporter'
+import type {SyncReporter} from '#/server/sync/reporter';
 
 // Builds the deep Vote Corpus (see ADR 0005). The House Clerk feed is
 // roll-indexed — each roll XML lists every member's vote — so one pass over the
@@ -106,11 +108,13 @@ async function setCursor(key: string, cursor: number): Promise<void> {
 export async function buildHouseCorpus(opts?: {
   years?: number[]
   log?: Log
+  reporter?: SyncReporter
   /** Cap rolls processed this run (across all years). Throttles cron / bounds tests. */
   maxRollsPerRun?: number
 }): Promise<{ billsTouched: number; votesInserted: number; rollsProcessed: number }> {
   const years = opts?.years ?? currentCongressYears()
   const log = opts?.log ?? (() => {})
+  const reporter = opts?.reporter ?? NOOP_REPORTER
   const maxRollsPerRun = opts?.maxRollsPerRun ?? Infinity
 
   const reps = await prisma.representative.findMany({
@@ -123,6 +127,9 @@ export async function buildHouseCorpus(opts?: {
   let billsTouched = 0
   let votesInserted = 0
   let rollsProcessed = 0
+  let plannedRolls = 0 // grows as each year's maxRoll is learned; feeds the phase total
+
+  await reporter.startPhase('house', 'House corpus (rolls)')
 
   for (const year of years) {
     if (rollsProcessed >= maxRollsPerRun) break
@@ -132,11 +139,14 @@ export async function buildHouseCorpus(opts?: {
     const cursor = state?.cursor ?? 0
     const maxRoll = await getLatestRollNumber(year)
     if (maxRoll === 0) continue
+    plannedRolls += Math.max(0, maxRoll - cursor)
+    reporter.setTotal(plannedRolls)
     log(`House ${year}: rolls ${cursor + 1}..${maxRoll} (congress ${congress})`)
 
     for (let roll = cursor + 1; roll <= maxRoll; roll++) {
       if (rollsProcessed >= maxRollsPerRun) break
       rollsProcessed++
+      reporter.tick()
       let rollData: RollData | null
       try {
         rollData = await fetchRoll(year, roll)
@@ -167,6 +177,7 @@ export async function buildHouseCorpus(opts?: {
           update: {},
         })
       }
+      if (!existing) reporter.note(`classifying ${billId}…`)
       await enrichBillIfNeeded(billId)
       billsTouched++
 
@@ -185,12 +196,10 @@ export async function buildHouseCorpus(opts?: {
       }
 
       await setCursor(key, roll)
-      if (roll % 25 === 0) {
-        log(`  ${year} roll ${roll}/${maxRoll} — bills:${billsTouched} votes:${votesInserted}`)
-      }
     }
   }
 
+  await reporter.finishPhase()
   return { billsTouched, votesInserted, rollsProcessed }
 }
 
@@ -201,25 +210,29 @@ export async function buildHouseCorpus(opts?: {
 export async function buildSenateCorpus(opts?: {
   maxBillVotes?: number
   log?: Log
+  reporter?: SyncReporter
 }): Promise<{ senatorsSynced: number }> {
   const maxBillVotes = opts?.maxBillVotes ?? 200
   const log = opts?.log ?? (() => {})
+  const reporter = opts?.reporter ?? NOOP_REPORTER
 
   const senators = await prisma.representative.findMany({
     where: { chamber: 'senate' },
     select: { id: true, bioguideId: true, state: true, name: true },
   })
   log(`Senate: ${senators.length} members`)
+  await reporter.startPhase('senate', 'Senate corpus (per senator)', senators.length)
 
   let senatorsSynced = 0
   for (const s of senators) {
     try {
       await syncSenateVotesViaGovTrack(s.id, s.bioguideId, s.state, maxBillVotes)
       senatorsSynced++
-      if (senatorsSynced % 10 === 0) log(`  senators synced: ${senatorsSynced}/${senators.length}`)
     } catch (e) {
       log(`  ${s.name} (${s.bioguideId}) failed: ${e instanceof Error ? e.message : e}`)
     }
+    reporter.tick()
   }
+  await reporter.finishPhase()
   return { senatorsSynced }
 }

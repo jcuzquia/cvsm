@@ -20,7 +20,9 @@
     "db:studio": "dotenv -e .env.local -- prisma studio",
     "db:seed": "dotenv -e .env.local -- prisma db seed",
     "corpus:build": "dotenv -e .env.local -- tsx scripts/build-vote-corpus.ts",
-    "reclassify-stances": "dotenv -e .env.local -- tsx scripts/reclassify-stances.ts"
+    "reclassify-stances": "dotenv -e .env.local -- tsx scripts/reclassify-stances.ts",
+    "resync-funding": "dotenv -e .env.local -- tsx scripts/resync-funding.ts",
+    "sync:status": "dotenv -e .env.local -- tsx scripts/sync-status.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^1.2.12",

@@ -87,6 +87,11 @@ export type TickerSector = Prisma.TickerSectorModel
  */
 export type SyncState = Prisma.SyncStateModel
 /**
+ * Model SyncRun
+ * 
+ */
+export type SyncRun = Prisma.SyncRunModel
+/**
  * Model LlmSummary
  * 
  */
