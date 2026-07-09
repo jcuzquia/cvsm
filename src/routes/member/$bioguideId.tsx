@@ -3,10 +3,9 @@ import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import { prisma } from '#/db'
 import { findOrSyncRepresentativeByBioguideId } from '#/server/congress/member-lookup'
-import FundingLayer from '#/features/dashboard/funding/FundingLayer'
+import FollowTheMoneyCard from '#/features/dashboard/follow-the-money/FollowTheMoneyCard'
 import VotingLayer from '#/features/dashboard/voting/VotingLayer'
 import TradesLayer from '#/features/dashboard/trades/TradesLayer'
-import FollowTheMoneyScore from '#/features/dashboard/score/FollowTheMoneyScore'
 import LlmSummaryPanel from '#/features/dashboard/summary/LlmSummaryPanel'
 
 const getMember = createServerFn({ method: 'GET' })
@@ -71,16 +70,12 @@ function MemberDashboard() {
       </header>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <section className="island-shell rounded-2xl p-6 lg:col-span-2">
-          <h2 className="mb-1 text-lg font-semibold text-(--sea-ink)">Funding Sources</h2>
-          <p className="mb-4 text-xs text-(--sea-ink-soft)">Top donor industries from FEC filings</p>
-          <FundingLayer bioguideId={bioguideId} />
-        </section>
-
-        <section className="island-shell rounded-2xl p-6">
+        <section className="island-shell rounded-2xl p-6 lg:col-span-3">
           <h2 className="mb-1 text-lg font-semibold text-(--sea-ink)">Follow the Money</h2>
-          <p className="mb-4 text-xs text-(--sea-ink-soft)">Donor–vote alignment by industry</p>
-          <FollowTheMoneyScore bioguideId={bioguideId} />
+          <p className="mb-4 text-xs text-(--sea-ink-soft)">
+            Donor industries, the PACs behind them, and how the votes aligned
+          </p>
+          <FollowTheMoneyCard bioguideId={bioguideId} />
         </section>
 
         <section className="island-shell rounded-2xl p-6 lg:col-span-2">

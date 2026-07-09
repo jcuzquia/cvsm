@@ -44,7 +44,9 @@
       "Bash(npx prisma *)",
       "Bash(DATABASE_URL=postgresql://civiclens:civiclens@localhost:5432/civiclens npx prisma db push)",
       "Bash(DATABASE_URL=postgresql://civiclens:civiclens@localhost:5432/civiclens npx prisma generate)",
-      "Bash(npx dotenv *)"
+      "Bash(npx dotenv *)",
+      "Bash(grep -n -i \"wayfinding operations\\\\|wayfinder\\\\|child issue\\\\|blocking\\\\|frontier\" /Users/josecamilo/.claude/skills/setup-matt-pocock-skills/issue-tracker-github.md | head -40)",
+      "Read(//Users/josecamilo/.agents/skills/setup-matt-pocock-skills/**)"
     ]
   }
 }
