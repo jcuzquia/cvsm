@@ -7,6 +7,7 @@ import { QueryClientProvider, QueryClient } from '@tanstack/react-query'
 import { TanStackDevtools } from '@tanstack/react-devtools'
 import Footer from '../components/Footer'
 import Header from '../components/Header'
+import { LookupProvider } from '#/features/lookup/LookupContext'
 
 import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
 
@@ -41,9 +42,11 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       </head>
       <body className="font-sans antialiased [overflow-wrap:anywhere] selection:bg-[rgba(79,184,178,0.24)]">
         <QueryClientProvider client={queryClient}>
-          <Header />
-          {children}
-          <Footer />
+          <LookupProvider>
+            <Header />
+            {children}
+            <Footer />
+          </LookupProvider>
           <TanStackDevtools
             config={{ position: 'bottom-right' }}
             plugins={[TanStackQueryDevtools]}

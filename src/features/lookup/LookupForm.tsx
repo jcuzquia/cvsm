@@ -5,6 +5,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { lookupMembers } from './lookup-fn'
 import type { MemberCard } from './lookup-fn'
 import { getAddressSuggestions } from './suggestions-fn'
+import { useLookupSelection } from './LookupContext'
 
 interface Suggestion {
   description: string
@@ -47,13 +48,16 @@ function MemberSelectionCard({ member, onClick }: { member: MemberCard; onClick:
 
 export default function LookupForm() {
   const navigate = useNavigate()
-  const [input, setInput] = useState('')
+  const { selection, setSelection } = useLookupSelection()
+  const [input, setInput] = useState(selection?.address ?? '')
   const [suggestions, setSuggestions] = useState<Suggestion[]>([])
   const [activeIndex, setActiveIndex] = useState(-1)
   const [showDropdown, setShowDropdown] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
-  const [members, setMembers] = useState<MemberCard[] | null>(null)
+  const [members, setMembers] = useState<MemberCard[] | null>(
+    selection?.members ?? null,
+  )
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const containerRef = useRef<HTMLDivElement>(null)
 
@@ -124,6 +128,7 @@ export default function LookupForm() {
 
       if (result.type === 'found') {
         setMembers(result.members)
+        setSelection({ address: input, members: result.members })
       } else {
         setError(
           'No representatives found for that address. Please try a full street address.',

@@ -9,7 +9,7 @@ A current member of the US Congress — either a US House Representative or a US
 The end user of the app. Enters an address to look up their Members of Congress. No account, no persistence — stateless lookup only.
 
 **Member Selection**
-The intermediate UI state shown on the homepage after a successful Address Lookup. Displays a card for each of the 3 resolved Members (1 House + 2 Senate), showing name, party, chamber, photo, and district/state. The Voter clicks one card to navigate to that Member's Dashboard. Selection is ephemeral — not a route, not bookmarkable.
+The intermediate UI state shown on the homepage after a successful Address Lookup. Displays a card for each of the 3 resolved Members (1 House + 2 Senate), showing name, party, chamber, photo, and district/state. The Voter clicks one card to navigate to that Member's Dashboard. Selection is session-ephemeral — held in memory only, so back-navigation from a Dashboard restores it without re-entering the address, but it is not a route, not bookmarkable, and cleared on page reload.
 
 **Dashboard**
 The per-Member view. Shows three data layers: Funding Sources, Voting Record, and Stock Trades, plus the Follow the Money Score and LLM Summary. Computed and cached server-side; displayed to any Voter who selects a Member after an address lookup. For Senate Members, the Voting Record layer shows a placeholder (Senate vote sync is not yet implemented); Funding and Stock Trades render normally.
