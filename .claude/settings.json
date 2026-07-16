@@ -46,7 +46,23 @@
       "Bash(DATABASE_URL=postgresql://civiclens:civiclens@localhost:5432/civiclens npx prisma generate)",
       "Bash(npx dotenv *)",
       "Bash(grep -n -i \"wayfinding operations\\\\|wayfinder\\\\|child issue\\\\|blocking\\\\|frontier\" /Users/josecamilo/.claude/skills/setup-matt-pocock-skills/issue-tracker-github.md | head -40)",
-      "Read(//Users/josecamilo/.agents/skills/setup-matt-pocock-skills/**)"
+      "Read(//Users/josecamilo/.agents/skills/setup-matt-pocock-skills/**)",
+      "Read(//Users/josecamilo/.agents/skills/wayfinder/**)",
+      "Read(//Users/josecamilo/.claude/**)",
+      "Read(//Users/josecamilo/.claude/skills/**)",
+      "Bash(gh auth *)",
+      "Bash(git -C /Users/josecamilo/Documents/Programming/cvsm remote -v)",
+      "Bash(gh issue *)",
+      "Bash(cd /Users/josecamilo/Documents/Programming/cvsm; echo \"===schema stock/ticker===\"; grep -n \"model StockTrade\\\\|model TickerSector\\\\|model Representative\\\\|model Member\" prisma/schema.prisma; echo; sed -n '/model StockTrade/,/^}/p;/model TickerSector/,/^}/p' prisma/schema.prisma)",
+      "Bash(cd /Users/josecamilo/Documents/Programming/cvsm; echo \"==env.example==\"; cat .env.example; echo; echo \"==TradesLayer mounted?==\"; grep -rn \"TradesLayer\\\\|StockTrade\\\\|trades\" src/routes/member/\\\\$bioguideId.tsx; echo \"==CONTEXT stock/trade sections==\"; grep -n \"Stock Trade\\\\|Trade Flag\\\\|Quiver\\\\|Massive\\\\|Polygon\\\\|STOCK Act\" CONTEXT.md)",
+      "Read(//Users/josecamilo/Documents/Programming/cvsm/src/routes/member/**)",
+      "Bash(python3 -)",
+      "Bash(gh api *)",
+      "Bash(git add *)",
+      "Bash(git commit *)"
+    ],
+    "additionalDirectories": [
+      "/Users/josecamilo/Documents/Programming/cvsm/prisma"
     ]
   }
 }
