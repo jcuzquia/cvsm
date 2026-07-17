@@ -22,6 +22,8 @@
     "corpus:build": "dotenv -e .env.local -- tsx scripts/build-vote-corpus.ts",
     "reclassify-stances": "dotenv -e .env.local -- tsx scripts/reclassify-stances.ts",
     "resync-funding": "dotenv -e .env.local -- tsx scripts/resync-funding.ts",
+    "trades:sync": "dotenv -e .env.local -- tsx scripts/sync-trades.ts",
+    "trades:map": "dotenv -e .env.local -- tsx scripts/backfill-ticker-industry.ts",
     "sync:status": "dotenv -e .env.local -- tsx scripts/sync-status.ts"
   },
   "dependencies": {
