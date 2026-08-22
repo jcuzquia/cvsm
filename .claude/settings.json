@@ -59,7 +59,21 @@
       "Bash(python3 -)",
       "Bash(gh api *)",
       "Bash(git add *)",
-      "Bash(git commit *)"
+      "Bash(git commit *)",
+      "Bash(lsof -nP -iTCP:3001 -sTCP:LISTEN)",
+      "Bash(lsof -nP -iTCP:3000,5173 -sTCP:LISTEN)",
+      "Bash(ps -o pid,lstart,command -p 81248,94328)",
+      "Bash(ps -eo pid,lstart,command)",
+      "Bash(kill 81248 94328)",
+      "Bash(lsof -nP -iTCP:3000,3001 -sTCP:LISTEN)",
+      "Bash(ps -p 81248,94328 -o pid,command)",
+      "Bash(echo \"launched, pid $!\")",
+      "Bash(gh label *)",
+      "Bash(sed -n '/model StockTrade/,/^}/p' prisma/schema.prisma)",
+      "Bash(sed -n '/model RepresentativeVote/,/^}/p' prisma/schema.prisma)",
+      "Bash(sed -n '/model FundingSource/,/^}/p' prisma/schema.prisma)",
+      "Bash(npx eslint *)",
+      "Bash(echo \"EXIT: $?\")"
     ],
     "additionalDirectories": [
       "/Users/josecamilo/Documents/Programming/cvsm/prisma"

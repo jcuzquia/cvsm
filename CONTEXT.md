@@ -20,6 +20,22 @@ The two data layers that show external influence on a Representative's voting be
 **Trade Flag**
 A stock trade disclosure where the traded ticker's GICS sector maps to a Watchlist Industry that also appears in the Representative's top donor industries. Ticker-to-GICS sector is fetched once via Polygon.io at sync time and cached in Postgres in a `ticker_sectors` table. A static table maps GICS sectors to the 7 Watchlist Industries.
 
+**Trading Timeline**
+The per-Member, per-Watchlist-Industry timing chart on the Dashboard. Two toggleable lenses over the same industry filter: **Weekly Candles** (**default**) and **Cumulative Net Flow** (signed BUY−SELL line inside a disclosure envelope). Bill events sit on a rail above the plot — never evidence of wrongdoing by themselves. The cycle/all time-window control applies to both lenses.
+_Avoid_: trades chart, stock chart, activity chart.
+
+**Weekly Candle**
+One **ISO week** (Monday–Sunday, UTC) of mapped same-industry trades, drawn as a candlestick on the cumulative net-flow: **open/close** are the running net-mid before the week's first trade and after its last; the **wick** is the cumulative disclosure-envelope high/low touched that week; the **body** is split by that week's **BUY/SELL activity share** (unsigned disclosure midpoints). Empty weeks draw nothing. Answers “how did cumulative disclosed position move this week, and was the activity mostly buys or sells?”
+_Avoid_: weekly volume, weekly bar, trade bubble, Weekly Trade Magnitude.
+
+**Cumulative Net Flow**
+The stepped running sum of signed disclosure midpoints (BUY adds, SELL subtracts) for mapped same-industry trades, drawn inside a lower→upper envelope of accumulated disclosure-band uncertainty.
+_Avoid_: portfolio value, holdings, P&L.
+
+**Bill Span**
+One same-industry bill **this Member voted on**, shown on the Trading Timeline event rail as an **intro→vote mini-candle** (`Bill.introducedAt` → `votedAt`, colored by Favorability). When many votes land on the same screen position they **cluster into a count chip**; hover lists the bills. Default filter: spans that overlap **±45 days of a mapped trade** — all voted bills remain available via "All". Chamber-wide bills the Member never voted on are out of scope.
+_Avoid_: bill marker, vote line, bill event dots.
+
 **Donor Industry**
 An industry category assigned to a campaign contribution using the OpenSecrets bulk taxonomy (CC-licensed, attribution required: "Data provided by OpenSecrets.org"). The 7 Watchlist Industries are a subset of the full OpenSecrets taxonomy. Raw FEC contribution records are joined to OpenSecrets industry codes in Postgres to produce readable industry labels.
 

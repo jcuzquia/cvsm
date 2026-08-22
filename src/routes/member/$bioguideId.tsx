@@ -6,6 +6,7 @@ import { findOrSyncRepresentativeByBioguideId } from '#/server/congress/member-l
 import FollowTheMoneyCard from '#/features/dashboard/follow-the-money/FollowTheMoneyCard'
 import VotingLayer from '#/features/dashboard/voting/VotingLayer'
 import TradesLayer from '#/features/dashboard/trades/TradesLayer'
+import TradesTimelineChart from '#/features/dashboard/trades/TradesTimelineChart'
 import LlmSummaryPanel from '#/features/dashboard/summary/LlmSummaryPanel'
 
 const getMember = createServerFn({ method: 'GET' })
@@ -90,6 +91,9 @@ function MemberDashboard() {
           <TradesLayer bioguideId={bioguideId} />
         </section>
       </div>
+
+      {/* Timing lens — its own full-width row; self-hides when no mapped trades. */}
+      <TradesTimelineChart bioguideId={bioguideId} />
 
       <section className="island-shell mt-6 rounded-2xl p-6">
         <h2 className="mb-1 text-lg font-semibold text-(--sea-ink)">Summary</h2>

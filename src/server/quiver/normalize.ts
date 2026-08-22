@@ -51,3 +51,24 @@ export function amountRangeFromSize(tradeSizeUsd: string | null): string {
   const band = BANDS.find(([lower]) => lower === n)
   return band ? band[1] : `$${n.toLocaleString('en-US')}+`
 }
+
+/**
+ * Parse a stored `amountRange` string back into numeric dollar bounds, for the
+ * timeline chart's cumulative net-flow line and its lower→upper envelope. Pulls
+ * the `$#,###` figures straight out of the label so it round-trips every `BANDS`
+ * entry and both fallbacks:
+ *   - two figures ("$1,001 - $15,000")  → [lower, upper]
+ *   - one figure  ("over $50,000,000", "$N+") → [n, n] (open-ended treated as its floor)
+ *   - none        ("Unknown")           → [0, 0]
+ * `mid` is the band midpoint — the honest point estimate we plot the line at,
+ * since STOCK Act discloses a range, never an exact amount.
+ */
+export function amountBounds(amountRange: string): { lower: number; upper: number; mid: number } {
+  const figures = (amountRange.match(/[\d,]+/g) ?? [])
+    .map((s) => Number(s.replace(/,/g, '')))
+    .filter((n) => Number.isFinite(n))
+  if (figures.length === 0) return { lower: 0, upper: 0, mid: 0 }
+  const lower = figures[0]
+  const upper = figures.length > 1 ? figures[figures.length - 1] : figures[0]
+  return { lower, upper, mid: (lower + upper) / 2 }
+}
